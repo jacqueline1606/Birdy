@@ -27,3 +27,14 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
 });
+
+// Tipp auf eine Erinnerung: Birdy öffnen und zu den Medikamenten springen
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const data = e.notification.data || {};
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
+    const c = cs[0];
+    if (c) { c.focus(); c.postMessage({type: 'med', ...data}); return; }
+    return self.clients.openWindow('./#medi');
+  }));
+});

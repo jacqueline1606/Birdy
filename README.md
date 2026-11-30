@@ -35,9 +35,10 @@ Die App liest dafür `version.json` von der Web-App-Seite.
 - **Diagramm:** Gewichtsverlauf mit Kammer- und Fluggewicht-Linie und Atzungsbalken
 - **Flugwetter (3 Tage):** Niederschlag, Wind/Böen, Morgens/Mittags/Abends, Sonnenauf-/untergang, Ampel je Tag; Bewertung nach dem Training getrennt nach Wetter (lernt fürs Flugwetter), Motivation und Stimmung des Vogels
 - **Reviere:** eigenes Wetter je Revier, vorkommende Wildarten, Rangliste „Bestes Revier“ je Tag
-- **Wildarten & Sichtungen:** Aktivitätsbalken für Krähen, Elstern, Tauben, Enten, Gänse, Hase, Kaninchen, Reh; „Beste Zeit“ zum Jagen/Trainieren; eigene Sichtungen verfeinern die Muster
+- **Wildarten & Sichtungen:** Aktivitätsbalken für Krähen, Elstern, Tauben, Fasan, Rebhuhn, Enten, Gänse, Hase, Kaninchen, Reh; „Beste Zeit“ zum Jagen/Trainieren; eigene Sichtungen verfeinern die Muster
 - **Jagdstil:** Ansitzjäger (bodennah) oder Anwarter (Falken) mit Höhenwetter 200–1000 m (Höhenwind, Thermik, Gewitter, tiefe Wolken)
 - **Pflegevögel (Auffangstation):** Stammdaten (Aufnahme, Fundort, Zustand, Diagnose, Tierarzt, Status), Tagescheck mit Gewicht, Atzung, Schmerz, Befinden, Fortschritt und Befund; Medikamentenplan zum Abhaken; Akte mit Röntgenbildern, Arztbriefen und Befunden; **PDF-Patientenbericht** fürs Veterinäramt
+- **Erinnerungen an Medikamente:** in der Android-App als geplante Benachrichtigungen (auch bei geschlossener App, mit „Gegeben“-Knopf), in der Web-App solange geöffnet
 - **Darstellung:** Farbschemen Leder, Wald, Himmel, Heide, Schiefer, Papier – jeweils hell, dunkel oder automatisch
 - **CSV-Export** (Semikolon-getrennt, Excel-tauglich) und **CSV-Import**
 
