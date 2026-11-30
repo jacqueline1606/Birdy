@@ -144,6 +144,10 @@ dialog::backdrop{background:#000a}
 .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
 .day{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:8px;align-content:start}
 .day.g{border-left-color:#2f7d4f}.day.s{border-left-color:#c99200}.day.x{border-left-color:#c62828;background:light-dark(#fdecea,#2b1614)}
+#idlg{max-width:760px}#iText{min-height:130px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+.imap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.imap label{font-size:12px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iprev{overflow-x:auto;margin-top:10px;max-height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px}.iprev table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}.iprev th,.iprev td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.iprev th{position:sticky;top:0;background:var(--card)}.iprev tr.warn td{background:light-dark(#fff4e0,#3a2c14)}.iprev tr.bad td{color:var(--mut);text-decoration:line-through}.iprev td.h{white-space:normal;min-width:140px;font-size:12px}
+.isum{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
 .dh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .dh b{font:700 18px/1.2 Bitter,serif}.dh small{display:block;font:400 13px Inter,sans-serif;color:var(--mut)}
 .badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
@@ -345,6 +349,8 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
   <div class="fr"><button class="btn" id="bExport" type="button">CSV exportieren</button>
   <label class="btn file" id="impL"><input id="imp" type="file" accept=".csv,text/csv,text/plain">CSV importieren</label>
   <button type="button" class="btn" id="sgExport">Sichtungen exportieren</button></div>
+  <div class="fr" style="margin-top:8px"><button type="button" class="btn pri" id="iOpen">Alte Gewichtsdaten importieren</button></div>
+  <p class="note" style="margin-top:4px">Aus Excel, CSV, einer kopierten Tabelle oder einem Foto vom Wiegebuch – mit Vorschau vor dem Speichern.</p>
     <div id="csvBox" class="card" style="margin-top:16px" hidden>
       <p class="note">Download war hier nicht möglich. Kopiere den CSV-Text und füge ihn in eine Datei oder direkt in den Chat ein.</p>
       <textarea id="csvTxt" readonly style="min-height:160px;font-size:13px"></textarea>
@@ -419,6 +425,23 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
     <label class="l" for="fbNote">Notiz</label><input id="fbNote" maxlength="200" placeholder="z. B. zweimal angejagt, dann gebunden">
     <div class="acts"><button class="btn pri" type="submit">Speichern</button><button class="btn" type="button" id="fbCancel">Abbrechen</button><button class="btn" type="button" id="fbDel" hidden style="color:var(--warn)">Bewertung löschen</button></div>
   </form>
+</dialog>
+<dialog id="idlg">
+  <div class="sh"><h2 style="font-size:22px;margin:0">Alte Gewichtsdaten importieren</h2><button type="button" class="btn" id="iCancel">Schließen</button></div>
+  <p class="note">1. Daten holen · 2. Spalten zuordnen · 3. Vorschau prüfen · 4. Importieren. Gespeichert wird erst beim letzten Schritt.</p>
+  <div class="fr"><label class="btn file"><input id="iFile" type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">Excel- oder CSV-Datei</label>
+    <label class="btn file"><input id="iPhoto" type="file" accept="image/*">Foto vom Wiegebuch</label>
+    <button type="button" class="btn" id="iPaste">Aus Zwischenablage</button></div>
+  <div id="iSheetBox" hidden><label class="l" for="iSheet">Tabellenblatt</label><select id="iSheet"></select></div>
+  <label class="l" for="iText">Tabelle – hier einfügen oder korrigieren (eine Zeile pro Wiegung)</label>
+  <textarea id="iText" spellcheck="false" placeholder="z. B. aus Excel kopiert:&#10;Datum	Gewicht	Atzung&#10;01.11.2025	712	40&#10;02.11.2025	705	45"></textarea>
+  <p class="note" id="iMsg"></p>
+  <label class="toggle"><input type="checkbox" id="iHead" checked> Erste Zeile ist eine Überschrift</label>
+  <div id="iMap"></div>
+  <div class="row"><div><label class="l" for="iBird">Vogel</label><select id="iBird"></select></div>
+    <div><label class="l" for="iType">Atzungsart (wenn keine Spalte)</label><select id="iType"></select></div></div>
+  <div id="iPrev"></div>
+  <div class="acts"><button class="btn pri" id="iGo" type="button" disabled>Importieren</button></div>
 </dialog>
 <dialog id="mdlg">
   <form id="mf" method="dialog">
@@ -710,6 +733,154 @@ async function importCSV(text){const rows=parseCSV(text);const h=(rows.shift()||
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
   try{const r=await importCSV(await f.text());toast(`Importiert: ${r.ne} Einträge${r.nb?`, ${r.nb} Vögel`:''}${r.sk?` · ${r.sk} übersprungen (schon vorhanden)`:''}`)}
   catch(err){toast(err&&err.code==='format'?'Das ist keine Birdy-CSV (Spalten Vogel/Datum fehlen)':'Import fehlgeschlagen')}});
+
+/* ---------- Import alter Gewichtsdaten (Excel, CSV, Einfügen, Foto) ---------- */
+const IFIELDS=[['','– nicht verwenden –'],['date','Datum'],['time','Uhrzeit'],['datetime','Datum + Uhrzeit'],['weight','Gewicht (g)'],['food_g','Atzung (g)'],['food_n','Atzung (Stück)'],['food_type','Atzungsart'],['temp','Temperatur (°C)'],['note','Notiz'],['bird','Vogel (Name)']];
+let iRows=[],iMapSel=[],iRecs=[],iSheets=null;
+const imsg=t=>{$('#iMsg').textContent=t||''};
+function iSplit(text){const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');if(!lines.length)return[];
+  const sample=lines.slice(0,20).join('\n');let del=null;
+  if(sample.includes('\t'))del='\t';else if(sample.includes(';'))del=';';else if(/,/.test(sample)&&!/\d,\d/.test(sample))del=',';
+  if(del)return parseDelim(lines.join('\n'),del).map(r=>r.map(c=>c.trim()));
+  return lines.map(l=>l.trim().split(/\s{2,}|\s*\|\s*/).length>1?l.trim().split(/\s{2,}|\s*\|\s*/):l.trim().split(/\s+/))}
+function parseDelim(t,d){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&f==='')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+const p2=n=>String(n).padStart(2,'0');
+function xlSerial(v){const d=new Date(Math.round((v-25569)*864e5));return{d:`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`,t:(v%1)>1e-6?`${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`:null}}
+function iTime(s){s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*(uhr)?$/i);if(m&&+m[1]<24&&+m[2]<60)return p2(m[1])+':'+m[2];
+  m=s.match(/^(\d{1,2})\s*uhr$/i);if(m&&+m[1]<24)return p2(m[1])+':00';
+  if(/^0?\.\d+$/.test(s)){const f=+s*1440;return p2(Math.floor(f/60)%24)+':'+p2(Math.round(f%60)%60)}return null}
+function iDate(s){s=String(s||'').trim();if(!s)return null;let m;
+  if(/^\d{5}(\.\d+)?$/.test(s)&&+s>20000&&+s<80000)return xlSerial(+s);
+  if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}:\d{2}))?/))return ok(m[1],m[2],m[3],m[4]);
+  if(m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4}|\d{2})(?:,?\s+(\d{1,2}[:.]\d{2}))?/)){let y=+m[3];if(y<100)y+=y>60?1900:2000;return ok(y,m[2],m[1],m[4])}
+  return null;
+  function ok(y,mo,d,t){y=+y;mo=+mo;d=+d;if(mo<1||mo>12||d<1||d>31||y<1980||y>2100)return null;const dt=new Date(y,mo-1,d);if(dt.getMonth()!==mo-1)return null;return{d:`${y}-${p2(mo)}-${p2(d)}`,t:t?iTime(t):null}}}
+function iGuess(h,col){const n=String(h||'').toLowerCase();
+  if(/datum.*zeit|date.*time|zeitpunkt/.test(n))return'datetime';if(/datum|date|tag/.test(n))return'date';if(/uhr|zeit|time/.test(n))return'time';
+  if(/st(ü|ue)ck|anzahl|stk|count|pcs/.test(n))return'food_n';if(/(atzung|futter|food|ration).*(art|typ|sorte)|^art$|sorte/.test(n))return'food_type';
+  if(/atzung|futter|food|gef(ü|ue)ttert|gegeben|ration|kropf/.test(n))return'food_g';if(/gewicht|weight|wiege|gramm|^g$|masse/.test(n))return'weight';
+  if(/temp|°/.test(n))return'temp';if(/notiz|kommentar|bemerk|note|anmerk|info/.test(n))return'note';if(/vogel|bird|name|tier/.test(n))return'bird';
+  const v=col.filter(x=>String(x).trim());if(!v.length)return'';
+  if(v.filter(x=>iDate(x)).length>=v.length*.7)return'date';if(v.filter(x=>iTime(x)).length>=v.length*.7)return'time';
+  const ns=v.map(num).filter(x=>x!=null);if(ns.length>=v.length*.7){const md=ns.sort((a,b)=>a-b)[ns.length>>1];if(md>=60&&md<=8000)return'weight';if(md>0&&md<60)return'food_g'}
+  return''}
+function iLoad(text,keepMap){$('#iText').value=text;iParse(keepMap)}
+function iParse(keepMap){const rows=iSplit($('#iText').value);iRows=rows;const w=Math.max(0,...rows.map(r=>r.length));
+  if(!rows.length){$('#iMap').innerHTML='';$('#iPrev').innerHTML='';$('#iGo').disabled=true;return}
+  const head=$('#iHead').checked;
+  if(!keepMap||iMapSel.length!==w){const used=new Set();iMapSel=[...Array(w)].map((_,i)=>{let g=iGuess(head?rows[0][i]:'',rows.slice(head?1:0).map(r=>r[i]??''));if(used.has(g)&&g!=='note')g='';if(g)used.add(g);return g})}
+  $('#iMap').innerHTML=`<div class="imap">${[...Array(w)].map((_,i)=>`<div><label for="im${i}" title="${esc(head?rows[0][i]||'':'')}">Spalte ${i+1}${head&&rows[0][i]?': '+esc(rows[0][i]):` (z. B. ${esc(String((rows[0]||[])[i]??'').slice(0,14))})`}</label><select id="im${i}" data-im="${i}">${IFIELDS.map(([k,l])=>`<option value="${k}"${iMapSel[i]===k?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</div>`;
+  iBirdUI();iBuild()}
+function iBirdUI(){const hasCol=iMapSel.includes('bird');const cur=$('#iBird').value;
+  $('#iBird').innerHTML=(hasCol?'<option value="@col">aus Spalte „Vogel“ (Unbekannte neu anlegen)</option>':'')+birds.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.species?' · '+esc(b.species):''}</option>`).join('')+'<option value="@new">Neuer Vogel …</option>';
+  $('#iBird').value=hasCol?'@col':(birds.some(b=>b.id===cur)?cur:(birds.some(b=>b.id===sel)?sel:(birds[0]?.id||'@new')))}
+function iFood(v){v=String(v||'').trim();if(!v)return{g:null,n:null,type:''};const m=v.match(/^([\d.,]+)\s*(g|gr|gramm)?\b\.?\s*(.*)$/i);if(!m)return{g:null,n:null,type:v.slice(0,40)};const n=num(m[1]);if(m[2]||!m[3])return{g:n,n:null,type:m[3].slice(0,40)};return{g:null,n,type:m[3].replace(/^x\s*/i,'').slice(0,40)}}
+function iRef(birdId,list){const b=birds.find(x=>x.id===birdId);if(b&&b.kammer)return b.kammer;
+  const ws=entries.filter(e=>e.birdId===birdId&&e.weight!=null).map(e=>e.weight).concat(list||[]).filter(x=>x!=null).sort((a,b)=>a-b);return ws.length?ws[ws.length>>1]:null}
+function iBuild(){const head=$('#iHead').checked,rows=iRows.slice(head?1:0),M=iMapSel,col=k=>M.indexOf(k);
+  const ci={};for(const k of ['date','time','datetime','weight','food_g','food_n','food_type','temp','bird'])ci[k]=col(k);
+  const notes=M.map((k,i)=>k==='note'?i:-1).filter(i=>i>=0);const bsel=$('#iBird').value;
+  const known=new Set(entries.map(e=>e.birdId+'|'+e.ts+'|'+e.weight)),knownD=new Set(entries.map(e=>e.birdId+'|'+e.ts.slice(0,10)+'|'+e.weight));
+  const seen=new Set();let lastDate=null;
+  iRecs=rows.map((r,ix)=>{const g=k=>ci[k]>=0?String(r[ci[k]]??'').trim():'';const iss=[];let bad=false;
+    let D=null;if(ci.datetime>=0)D=iDate(g('datetime'));if(!D&&ci.date>=0)D=iDate(g('date'));
+    if(!D&&ci.date>=0&&!g('date')&&lastDate&&ci.datetime<0){D={d:lastDate,t:null};iss.push('Datum aus Zeile davor')}
+    if(D)lastDate=D.d;
+    let t=(ci.time>=0?iTime(g('time')):null)||D?.t||null;
+    const weight=ci.weight>=0?num(g('weight').replace(/\s*g$/i,'')):null,fc=iFood(ci.food_g>=0?g('food_g'):'');let fg=fc.g,fn=ci.food_n>=0?num(g('food_n')):fc.n,ftype2=fc.type;const temp=ci.temp>=0?num(g('temp').replace(/°c?/i,'')):null;
+    const note=notes.map(i=>String(r[i]??'').trim()).filter(Boolean).join(' · ');
+    const bname=g('bird');let birdId=bsel,newName='';
+    if(bsel==='@col'){const b=birds.find(x=>x.name.toLowerCase()===bname.toLowerCase());if(b)birdId=b.id;else if(bname){birdId='@n:'+bname;newName=bname}else{birdId=sel||birds[0]?.id||'@new'}}
+    if(!D){bad=true;iss.push('kein Datum erkannt')}
+    if(weight==null&&fg==null&&fn==null&&!note){bad=true;iss.push('keine Werte')}
+    if(weight!=null&&(weight<20||weight>15000)){iss.push('Gewicht unplausibel');}
+    if(!t&&D)iss.push('ohne Uhrzeit → 08:00');
+    const ts=D?D.d+'T'+(t||'08:00'):'';
+    let dup=false;if(D&&!bad&&!birdId.startsWith('@')){dup=known.has(birdId+'|'+ts+'|'+weight)||(!t&&knownD.has(birdId+'|'+D.d+'|'+weight))}
+    const k=birdId+'|'+ts+'|'+weight+'|'+fg;if(D&&seen.has(k))dup=true;seen.add(k);
+    if(dup)iss.push('schon vorhanden');
+    return{ix,birdId,newName,bname,ts,weight,fg,fn,ftype:g('food_type')||ftype2,temp,note,iss,bad,dup,warn:false,on:!bad&&!dup}});
+  // Plausibilität je Vogel
+  const by={};for(const r of iRecs)if(r.weight!=null&&!r.bad)(by[r.birdId]=by[r.birdId]||[]).push(r.weight);
+  for(const r of iRecs){if(r.weight==null||r.bad)continue;const ref=iRef(r.birdId,by[r.birdId]);if(!ref)continue;const q=r.weight/ref;
+    if(q>1.6||q<.6){r.warn=true;r.on=false;const h=[10,100].map(f=>[f,r.weight/f]).find(([f,v])=>Math.abs(v/ref-1)<.25);const l=[10].map(f=>r.weight*f).find(v=>Math.abs(v/ref-1)<.25);
+      r.iss.push(`weicht stark ab (üblich ~${fmt(ref)} g)${h?` – evtl. ${fmt(h[1],1)} g?`:l?` – evtl. ${fmt(l)} g?`:''}`);r.fix=h?h[1]:l||null}}
+  iPrev()}
+function iPrev(){const R=iRecs;if(!R.length){$('#iPrev').innerHTML='';$('#iGo').disabled=true;return}
+  const on=R.filter(r=>r.on),ds=R.filter(r=>r.ts&&!r.bad).map(r=>r.ts).sort();
+  const nb=new Set(on.filter(r=>r.birdId.startsWith('@n:')).map(r=>r.newName));
+  const bn=id=>id.startsWith('@n:')?id.slice(3)+' (neu)':id==='@new'?'Neuer Vogel':(birds.find(b=>b.id===id)?.name||'?');
+  $('#iPrev').innerHTML=`<div class="isum"><b>${on.length} von ${R.length} Zeilen werden importiert</b>${ds.length?`<span>Zeitraum ${esc(dDate(ds[0]))} – ${esc(dDate(ds[ds.length-1]))}</span>`:''}
+    ${R.filter(r=>r.bad).length?`<span>${R.filter(r=>r.bad).length} ohne Datum/Werte</span>`:''}${R.filter(r=>r.dup).length?`<span>${R.filter(r=>r.dup).length} schon vorhanden</span>`:''}${R.filter(r=>r.warn).length?`<span style="color:var(--warn)">${R.filter(r=>r.warn).length} unplausibel – bitte prüfen</span>`:''}${nb.size?`<span>neue Vögel: ${esc([...nb].join(', '))}</span>`:''}</div>
+    ${R.some(r=>r.fix)?'<div class="fr" style="margin-top:6px"><button type="button" class="btn" id="iFixAll">Vorschläge übernehmen (z. B. 7120 → 712 g)</button></div>':''}
+    <div class="iprev"><table><thead><tr><th></th><th>Datum</th><th>Zeit</th><th>Vogel</th><th>Gewicht</th><th>Atzung</th><th>Temp.</th><th>Notiz</th><th>Hinweis</th></tr></thead><tbody>
+    ${R.slice(0,400).map((r,i)=>`<tr class="${r.bad||r.dup?'bad':r.warn?'warn':''}"><td><input type="checkbox" data-ion="${i}"${r.on?' checked':''}${r.bad?' disabled':''} aria-label="Zeile ${r.ix+1} importieren"></td><td>${r.ts?esc(dDate(r.ts)):'–'}</td><td>${r.ts?esc(r.ts.slice(11)):''}</td><td>${esc(bn(r.birdId))}</td><td>${r.weight!=null?esc(fmt(r.weight,1))+' g':''}</td><td>${[r.fg!=null?fmt(r.fg,1)+' g':'',r.fn!=null?fmt(r.fn,2)+'×':'',r.ftype].filter(Boolean).map(esc).join(' ')}</td><td>${r.temp!=null?esc(fmt(r.temp,1))+' °C':''}</td><td>${esc(r.note.slice(0,40))}</td><td class="h">${esc(r.iss.join(' · '))}</td></tr>`).join('')}
+    </tbody></table></div>${R.length>400?`<p class="note">Vorschau zeigt die ersten 400 Zeilen – importiert werden alle markierten.</p>`:''}`;
+  $('#iGo').disabled=!on.length;$('#iGo').textContent=on.length?`${on.length} Einträge importieren`:'Importieren'}
+$('#iPrev').addEventListener('change',e=>{const c=e.target.closest('[data-ion]');if(c){iRecs[+c.dataset.ion].on=c.checked;iPrev()}});
+$('#iPrev').addEventListener('click',e=>{if(e.target.id==='iFixAll'){for(const r of iRecs)if(r.fix){r.weight=Math.round(r.fix*10)/10;r.iss=r.iss.filter(x=>!x.startsWith('weicht'));r.iss.push('Gewicht korrigiert');r.warn=false;r.fix=null;r.on=!r.dup}iPrev()}});
+$('#iMap').addEventListener('change',e=>{const s=e.target.closest('[data-im]');if(s){iMapSel[+s.dataset.im]=s.value;iBirdUI();iBuild()}});
+$('#iHead').onchange=()=>iParse(false);$('#iBird').onchange=()=>{if($('#iBird').value==='@new'){const n=prompt('Name des neuen Vogels?');if(n&&n.trim()){$('#iBird').dataset.newName=n.trim().slice(0,60)}else{iBirdUI();return}}iBuild()};
+let iT=null;$('#iText').addEventListener('input',()=>{clearTimeout(iT);iT=setTimeout(()=>iParse(true),500)});
+$('#iOpen').onclick=()=>{if(!S){toast('Speicher wird noch geladen …');return}$('#iType').innerHTML=FOOD.map(f=>`<option>${esc(f)}</option>`).join('');iBirdUI();imsg(INCLAUDE?'':'Tipp Foto: Mit Google Lens (Android) oder Live Text (iPhone) lässt sich der Text im Foto markieren, kopieren und hier einfügen – oft genauer als die Erkennung in der App.');$('#idlg').showModal();if($('#iText').value)iParse(true)};
+$('#iCancel').onclick=()=>$('#idlg').close();
+$('#iPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim()){toast('Zwischenablage ist leer');return}iLoad(t,false);imsg('Aus der Zwischenablage eingefügt.')}catch{toast('Bitte lange ins Feld tippen und „Einfügen“ wählen');$('#iText').focus()}};
+$('#iSheet').onchange=()=>{const sh=iSheets&&iSheets[+$('#iSheet').value];if(sh)iLoad(sh.rows.map(r=>r.join('\t')).join('\n'),false)};
+/* Excel (.xlsx) ohne Zusatzbibliothek lesen */
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw{code:'zip'};
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();
+  for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);const name=td.decode(u8.subarray(p+46,p+46+nl));
+    files[name]={meth,cs,off};p+=46+nl+xl+cl}
+  return{names:Object.keys(files),async text(name){const f=files[name];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true);const data=u8.subarray(f.off+30+ln+lx,f.off+30+ln+lx+f.cs);
+    if(f.meth===0)return td.decode(data);if(f.meth!==8)throw{code:'zip'};if(typeof DecompressionStream==='undefined')throw{code:'nodecomp'};
+    const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return td.decode(out)}}}
+async function readXlsx(buf){const z=await unzip(buf);const X=t=>new DOMParser().parseFromString(t,'application/xml');
+  const ss=[];const sst=await z.text('xl/sharedStrings.xml');if(sst)for(const si of X(sst).getElementsByTagName('si'))ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
+  const wb=X(await z.text('xl/workbook.xml'));const rels=X(await z.text('xl/_rels/workbook.xml.rels')||'<r/>');const rmap={};for(const r of rels.getElementsByTagName('Relationship'))rmap[r.getAttribute('Id')]=r.getAttribute('Target');
+  // Datumsformate erkennen
+  const dateStyles=new Set();try{const st=X(await z.text('xl/styles.xml'));const custom={};for(const f of st.getElementsByTagName('numFmt'))custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode')||'';
+    const xfs=st.getElementsByTagName('cellXfs')[0];if(xfs)[...xfs.getElementsByTagName('xf')].forEach((xf,i)=>{const id=+xf.getAttribute('numFmtId');const code=custom[id]||'';if((id>=14&&id<=22)||(id>=45&&id<=47)||/[dmy]{1,4}.*[dmy]|h+:mm/i.test(code.replace(/\[[^\]]*\]|"[^"]*"/g,'')))dateStyles.add(i)})}catch{}
+  const out=[];for(const sh of wb.getElementsByTagName('sheet')){const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rmap[rid]||'';t=t.replace(/^\/?xl\//,'').replace(/^\//,'');const path='xl/'+t;
+    const xml=await z.text(path);if(!xml)continue;const doc=X(xml);const rows=[];
+    for(const row of doc.getElementsByTagName('row')){const r=[];for(const c of row.getElementsByTagName('c')){const ref=c.getAttribute('r')||'';const L=ref.replace(/\d+/g,'');let ci=0;for(const ch of L)ci=ci*26+ch.charCodeAt(0)-64;ci=ci?ci-1:r.length;
+        const ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0]?.textContent??'';let val;
+        if(ty==='s')val=ss[+v]??'';else if(ty==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(ty==='b')val=v==='1'?'ja':'nein';else if(ty==='str'||ty==='e')val=v;
+        else{val=v;const s=+(c.getAttribute('s')||0);if(v!==''&&dateStyles.has(s)){const n=+v;if(n>=1){const x=xlSerial(n);val=dDate(x.d)+(x.t?' '+x.t:'')}else if(n>=0&&n<1){const f=n*1440;val=p2(Math.floor(f/60))+':'+p2(Math.round(f%60)%60)}}else if(v!==''&&/^-?\d+\.\d+$/.test(v))val=String(Math.round(+v*1000)/1000)}
+        while(r.length<ci)r.push('');r[ci]=String(val).replace(/[\t\n\r]+/g,' ')}
+      rows.push(r)}
+    while(rows.length&&rows[rows.length-1].every(x=>!x))rows.pop();out.push({name:sh.getAttribute('name')||'Blatt',rows})}
+  return out}
+$('#iFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#iSheetBox').hidden=true;iSheets=null;
+  try{if(/\.xlsx$/i.test(f.name)||f.type.includes('spreadsheetml')){const sh=(await readXlsx(await f.arrayBuffer())).filter(s=>s.rows.length);if(!sh.length){toast('Keine Daten in der Datei gefunden');return}
+      iSheets=sh;if(sh.length>1){$('#iSheet').innerHTML=sh.map((s,i)=>`<option value="${i}">${esc(s.name)} (${s.rows.length} Zeilen)</option>`).join('');$('#iSheetBox').hidden=false}
+      iLoad(sh[0].rows.map(r=>r.join('\t')).join('\n'),false);imsg(`${f.name}: ${sh[0].rows.length} Zeilen gelesen.`)}
+    else if(/\.(xls|ods|numbers)$/i.test(f.name)){toast('Bitte in Excel/Numbers als .xlsx oder .csv speichern');imsg('Ältere .xls-, .ods- und Numbers-Dateien kann Birdy nicht direkt lesen. Bitte als .xlsx oder .csv speichern – oder die Tabelle kopieren und oben einfügen.')}
+    else{let t=await f.text();if(t.includes('�')){try{t=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch{}}iLoad(t.replace(/^﻿/,''),false);imsg(`${f.name}: ${iRows.length} Zeilen gelesen.`)}}
+  catch(err){toast(err&&err.code==='nodecomp'?'Dieses Gerät kann .xlsx nicht entpacken – bitte als CSV speichern':'Datei konnte nicht gelesen werden')}};
+/* Foto: Texterkennung */
+let sampleApi=null;
+async function ocrClaude(blob){const prompt='Auf dem Foto ist eine Tabelle oder ein handschriftliches Wiegebuch eines Greifvogels (Gewichte in Gramm, ggf. Atzung). Lies ALLE Zeilen ab und gib NUR eine Tabelle mit Tabulatoren zurück, erste Zeile genau: Datum\tUhrzeit\tGewicht_g\tAtzung_g\tAtzung_Stueck\tAtzungsart\tNotiz. Datum als TT.MM.JJJJ (fehlendes Jahr aus dem Zusammenhang ergänzen), leere Felder leer lassen, nichts erfinden; unleserliche Werte mit ? markieren. Kein weiterer Text.';
+  const r=await sampleApi(prompt,{images:[blob],modelTier:'default'});return String(r.text||'').replace(/^```[a-z]*\n?|```$/g,'').trim()}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
+async function ocrLocal(blob){if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const r=await window.Tesseract.recognize(blob,'deu',{logger:m=>{if(m.status==='recognizing text')imsg(`Texterkennung … ${Math.round((m.progress||0)*100)} %`)}});
+  return String(r.data.text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l.replace(/(\d)\s*[,.]\s*(\d{1,2})\s*[,.]\s*(\d{2,4})/g,'$1.$2.$3').split(/\s+/).join('\t')).join('\n')}
+$('#iPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;imsg('Foto wird gelesen …');$('#iGo').disabled=true;
+  try{const blob=await shrink(f,2000);let t='';
+    if(sampleApi)t=await ocrClaude(blob);else t=await ocrLocal(blob);
+    if(!t.trim()){imsg('Im Foto wurde kein Text erkannt.');return}
+    iLoad(t,false);imsg(sampleApi?'Von Claude aus dem Foto abgelesen – bitte jede Zeile mit dem Original vergleichen.':'Texterkennung fertig – Handschrift wird oft ungenau erkannt. Bitte jede Zeile prüfen und im Feld oben korrigieren.')}
+  catch(err){imsg(sampleApi?'Claude konnte das Foto gerade nicht lesen.':'Texterkennung braucht beim ersten Mal Internet und ging gerade nicht. Alternative: Text mit Google Lens / Live Text kopieren und oben einfügen.')}};
+$('#iGo').onclick=async()=>{const on=iRecs.filter(r=>r.on);if(!on.length)return;
+  if(on.length>0&&iRows[0]&&iRows[0].includes('Atzung_Details')&&iRows[0].includes('Vogel')){try{const r=await importCSV(iRows.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(';')).join('\n'));toast(`Birdy-Export importiert: ${r.ne} Einträge`);$('#idlg').close();return}catch{}}
+  $('#iGo').disabled=true;const made={};let ne=0;const ftype=$('#iType').value||'Sonstiges';
+  try{for(const r of on){let bid=r.birdId;
+      if(bid==='@new'||bid.startsWith('@n:')){const name=bid==='@new'?($('#iBird').dataset.newName||'Neuer Vogel'):bid.slice(3);if(!made[name]){const id=rid('b');const o={name,species:'',sex:'',kammer:null,target:null,photo:null,created:new Date().toISOString()};await S.set('birds',id,o);birds.push({...o,id});made[name]=id}bid=made[name]}
+      const food=(r.fg!=null||r.fn!=null)?[{type:r.ftype||ftype,g:r.fg,n:r.fn}]:[];
+      const o={birdId:bid,ts:r.ts,weight:r.weight,wtime:'',acts:[],food,mood:[],temp:r.temp,wind:'',prec:'',sky:'',wxSrc:r.temp!=null?'Import':'',place:'',wxAt:'',wxText:'',feel:null,hum:null,alert:'',photos:[],comment:r.note.slice(0,4000),pain:null,prog:'',cond:[],find:'',revier:'',imported:true,updated:new Date().toISOString()};
+      await S.set('entries',rid('e'),o);ne++}
+    toast(`${ne} Einträge importiert${Object.keys(made).length?` · ${Object.keys(made).length} Vogel neu angelegt`:''}`);$('#iText').value='';iRows=[];iRecs=[];$('#iPrev').innerHTML='';$('#iMap').innerHTML='';$('#idlg').close()}
+  catch(err){toast('Import abgebrochen – '+ne+' Einträge gespeichert');$('#iGo').disabled=false}};
 
 /* ---------- Flugwetter: Vorhersage, Reviere, Höhenwetter, Wild und Sichtungen ---------- */
 let flights=[],reviere=[],sights=[],cur='',fcs={},fcBusy={},sgOpen=false,sgSp=new Set(),sgAm=2,revEdit=null,revPlaces=[],revPick=null,revWild=new Set();
@@ -1439,7 +1610,7 @@ function startStore(){
 resetForm();render();
 (async()=>{
   if(INCLAUDE){const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);
-    use('downloads').then(x=>{dl=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo();loadFc()});
+    use('downloads').then(x=>{dl=x});use('sample').then(x=>{sampleApi=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo();loadFc()});
     const db=await use('db');
     if(db){S=claudeStore(db,()=>{clearTimeout(tmo);stEl.textContent='Verbindung zu den gespeicherten Daten unterbrochen. Seite später neu öffnen.'});startStore();return}
     clearTimeout(tmo)}
