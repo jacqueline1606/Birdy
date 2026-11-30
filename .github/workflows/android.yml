@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: android-apk
@@ -70,3 +72,33 @@ jobs:
             Installieren: birdy.apk auf dem Handy herunterladen und öffnen. Deine Daten bleiben bei Updates erhalten.
           files: birdy.apk
           make_latest: true
+
+      - name: Web-App zusammenstellen
+        run: |
+          mkdir -p _site
+          sed "s/__BIRDY_VERSION__/$VERSION/g" index.html > _site/index.html
+          sed "s/__BIRDY_VERSION__/$VERSION/g" web/sw.js > _site/sw.js
+          cp web/manifest.webmanifest web/icon-192.png web/icon-512.png web/apple-touch-icon.png _site/
+          cp birdy.apk _site/birdy.apk
+          printf '{"version":"%s","build":%s,"apk":"birdy.apk"}\n' "$VERSION" "${{ github.run_number }}" > _site/version.json
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  web:
+    needs: apk
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Web-App veröffentlichen (GitHub Pages)
+        id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Hinweis, falls GitHub Pages noch aus ist
+        if: steps.deploy.outcome != 'success'
+        run: echo "::warning::Web-App nicht veröffentlicht. GitHub Pages ist noch nicht eingeschaltet (Settings → Pages → Source → GitHub Actions). Die APK wurde trotzdem gebaut."

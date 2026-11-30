@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greifvogel-Tagebuch</title>
+<meta name="theme-color" content="#2e2219">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Birdy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -249,6 +256,9 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const CP=NATIVE?(window.Capacitor.Plugins||{}):{};
 const INCLAUDE=!NATIVE&&!!(window.claude&&window.claude.use);
 const REPO='jacqueline1606/Birdy';
+const VER=/^\d/.test('__BIRDY_VERSION__')?'__BIRDY_VERSION__':'';
+const PAGES='https://jacqueline1606.github.io/Birdy/';
+const WEBAPP=!NATIVE&&!INCLAUDE&&(location.protocol==='https:'||location.hostname==='localhost');
 const FOOD=['Küken','Maus','Ratte','Wachtel','Taube','Kaninchen/Hase','Rind/Herz','Sonstiges'];
 const G={
   wtime:{l:['morgens','vor dem Flug','nach dem Flug','abends']},
@@ -553,12 +563,17 @@ $('#fcDays').addEventListener('click',async e=>{if(e.target.closest('#fcSet')){p
 $('#fcRe').onclick=()=>loadFc(true);
 
 /* ---------- App (Android): Zurück-Taste, Version, Updates ---------- */
+async function latest(){ // erst die öffentliche Web-App-Seite, sonst GitHub-Releases (nur bei öffentlichem Repo lesbar)
+  try{const r=await fetch(PAGES+'version.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(+j.build>0)return{build:+j.build,name:String(j.version||''),apk:PAGES+'birdy.apk'}}}catch{}
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return null;const j=await r.json();
+    const a=(j.assets||[]).find(x=>/\.apk$/i.test(String(x.name)));return{build:parseInt(String(j.tag_name||'').split('.').pop())||0,name:String(j.tag_name||'').replace(/^v/,''),apk:a&&String(a.browser_download_url)}}catch{return null}}
 async function appInfo(){let build=0;
   try{const i=await CP.App.getInfo();build=parseInt(i.build)||0;$('#ver').textContent='Birdy '+i.version}catch{}
   $('#relLink').hidden=false;
-  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;const j=await r.json();
-    const n=parseInt(String(j.tag_name||'').split('.').pop())||0;const a=(j.assets||[]).find(x=>/\.apk$/i.test(String(x.name)));const u=a&&String(a.browser_download_url);
-    if(n>build&&build>0&&u&&/^https:\/\/github\.com\//.test(u)){const el=$('#upd');el.innerHTML=`<span>Neue Version <b>${esc(j.tag_name)}</b> ist da. Deine Daten bleiben beim Update erhalten.</span><a class="btn pri" href="${esc(u)}">Update laden</a>`;el.hidden=false}}catch{}}
+  const l=await latest();
+  if(l&&l.build>build&&build>0&&l.apk&&/^https:\/\/(jacqueline1606\.github\.io|github\.com)\//.test(l.apk)){const el=$('#upd');el.innerHTML=`<span>Neue Version <b>${esc(l.name)}</b> ist da. Deine Daten bleiben beim Update erhalten.</span><a class="btn pri" href="${esc(l.apk)}">Update laden</a>`;el.hidden=false}}
+if(WEBAPP){$('#ver').textContent='Birdy Web-App'+(VER?' '+VER:'');const a=$('#relLink');a.href=PAGES+'birdy.apk';a.textContent='Android-App (APK) laden';a.hidden=false;
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});let re=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(re)return;re=true;if(!$('#dlg').open&&!st.photos.length&&!$('#fC').value&&!$('#fW').value)location.reload()})}}
 if(NATIVE){try{CP.App?.addListener('backButton',()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.close();else CP.App.exitApp()})}catch{}appInfo()}
 
 /* ---------- Start ---------- */

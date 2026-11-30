@@ -4,7 +4,7 @@
   "private": true,
   "description": "Greifvogel-Tagebuch: Gewicht, Futter, Wetter, Stimmung – als Android-App",
   "scripts": {
-    "build:web": "rm -rf www && mkdir -p www && cp index.html www/index.html"
+    "build:web": "rm -rf www && mkdir -p www && sed \"s/__BIRDY_VERSION__/${VERSION:-dev}/g\" index.html > www/index.html"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
