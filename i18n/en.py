@@ -729,3 +729,7 @@ PHRASE.update({"Rotmilan": "Red kite", "Schwarzmilan": "Black kite", "Rohrweihe"
 EXACT.update({"Flug eintragen": "Log flight", "Wildsichtung melden": "Report quarry sighting", "Bitte zuerst Heimatort oder ein Revier festlegen (Zahnrad)": "Please set your home or a hunting ground first (gear icon)"})
 
 EXACT.update({"Heiß (Mittag): Wild ruht im Schatten": "Hot (midday): quarry rests in the shade"})
+PHRASE.update({"atzt aus der Hand": "feeds from the hand", "Gewölle ausgeworfen": "casting produced", "würgt / wirft Atzung aus": "retching / throws up food",
+ "Kot grünlich": "greenish mutes", "kein Kot": "no mutes", "Flügel hängt": "wing drooping", "schont Bein": "favours leg", "Bewegung normal": "normal movement",
+ "Bewegung unsicher": "unsteady movement", "Flugversuche": "attempts to fly", "Geschmeiß / Kot": "Mutes", "Verhalten": "Behaviour", "Haltung & Bewegung": "Posture & movement"})
+EXACT.update({"Geschmeiß / Kot": "Mutes", "Verhalten": "Behaviour", "Haltung & Bewegung": "Posture & movement"})
