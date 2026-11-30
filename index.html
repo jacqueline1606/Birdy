@@ -1166,6 +1166,7 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
   $('#fcLearn').textContent=learnText()}
 $('#fcDays').addEventListener('click',async e=>{if(e.target.closest('#fcSet')){openSettings(true);return}
   const fb=e.target.closest('[data-flight]');if(fb)openFlight(fb.dataset.flight,curLoc().id);});
+document.addEventListener('click',e=>{const fb=e.target.closest('[data-flight]');if(!fb||fb.closest('#fcDays'))return;openFlight(fb.dataset.flight,(curLoc()||{}).id||'')});
 $('#fcRe').onclick=()=>loadFc(true);
 $('#revTabs').addEventListener('click',e=>{if(e.target.closest('#revAdd')){openRev(null);return}const c=e.target.closest('[data-rev]');if(!c)return;cur=c.dataset.rev;try{localStorage.setItem('birdy.rev',cur)}catch{}renderFc();loadFc()});
 $('#revInfo').addEventListener('click',e=>{if(e.target.closest('#revEdit'))openRev(reviere.find(r=>r.id===cur)||null)});
