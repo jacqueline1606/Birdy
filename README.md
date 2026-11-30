@@ -2,16 +2,23 @@
 
 Tägliche Dokumentation von Greifvögeln: Gewicht, Futter, Aktivität, Stimmung, Wetter, Fotos und Kommentare – mit CSV-Export für spätere Auswertungen. Läuft als Android-App (APK) und als Web-App in Claude.
 
+## Web-App (iPhone, Android, Computer)
+
+**https://jacqueline1606.github.io/Birdy/**
+
+Wird bei jedem Build automatisch aktualisiert und lädt online immer die neueste Version. Offline öffnet sich die zuletzt geladene.
+Auf dem iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Die Daten liegen im jeweiligen Browser bzw. Gerät (Sicherung per CSV).
+
 ## Android-App installieren
 
-1. Auf dem Handy die neueste Version öffnen: **Releases → birdy.apk** (https://github.com/jacqueline1606/Birdy/releases/latest)
+1. Auf dem Handy herunterladen: **https://jacqueline1606.github.io/Birdy/birdy.apk** (oder Releases → birdy.apk)
 2. `birdy.apk` herunterladen und öffnen. Beim ersten Mal fragt Android, ob dein Browser Apps installieren darf – einmal erlauben.
 
 ### Updates
 
 Jede Änderung auf `main` baut über GitHub Actions automatisch eine neue, signierte APK und veröffentlicht sie als Release (`v1.0.<Build-Nummer>`). Beim Start prüft die App, ob es eine neuere Version gibt, und zeigt dann **„Update laden“**. Die neue APK installiert sich über die alte, deine Daten bleiben erhalten.
 
-> Der automatische Update-Hinweis braucht ein **öffentliches** Repository, weil die App sonst die Release-Liste nicht lesen kann. Bei einem privaten Repository findest du Updates über den Link „Updates auf GitHub“ unten in der App (mit GitHub-Login).
+Die App liest dafür `version.json` von der Web-App-Seite.
 
 ### Daten in der App
 
@@ -50,7 +57,7 @@ Jede Änderung auf `main` baut über GitHub Actions automatisch eine neue, signi
 Android installiert ein Update nur, wenn es mit **demselben Schlüssel** signiert ist wie die installierte App. Der Schlüssel liegt deshalb im (privaten) Repository unter `signing/` (`birdy-release.jks`, Alias `birdy`, Passwort in `signing/passwort.txt`) und wird bei jedem Build verwendet.
 
 - **Nicht löschen oder austauschen.** Ein neuer Schlüssel bedeutet: App deinstallieren und neu installieren, die Daten auf dem Handy gehen dabei verloren (vorher CSV exportieren).
-- Wer Zugriff auf das Repository hat, kann damit Birdy-Updates signieren. Das Repository deshalb **privat lassen**.
+- Das Repository ist öffentlich, damit die Web-App über GitHub Pages läuft. Mit dem Schlüssel könnte theoretisch jemand eine eigene „Birdy“-APK signieren. Installiere Updates deshalb nur über die App selbst oder von https://jacqueline1606.github.io/Birdy/.
 
 ## CSV-Spalten
 
