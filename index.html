@@ -92,6 +92,25 @@ dialog::backdrop{background:#000a}
 .note{font-size:13px;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--um);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
+#fcBox{grid-column:1/-1}
+.fch{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}
+.fch h2{margin:0}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.day{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;gap:8px;align-content:start}
+.day.g{border-left-color:#2f7d4f}.day.s{border-left-color:#c99200}.day.x{border-left-color:#c62828;background:light-dark(#fdecea,#2b1614)}
+.dh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.dh b{font:700 18px/1.2 Bitter,serif}.dh small{display:block;font:400 13px Inter,sans-serif;color:var(--mut)}
+.badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.badge.g{background:#2f7d4f}.badge.s{background:#9a6f00}.badge.x{background:#c62828}
+.wv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:14px;margin:0}
+.wv dt{color:var(--mut)}.wv dd{margin:0;font-weight:600}.wv .hi{color:var(--warn)}
+.why{font-size:12px;color:var(--mut);margin:0}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rate button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px;cursor:pointer;padding:0 4px}
+.rate button[aria-pressed=true]{color:#fff;font-weight:700}
+.rate button.g[aria-pressed=true]{background:#2f7d4f;border-color:#2f7d4f}.rate button.s[aria-pressed=true]{background:#9a6f00;border-color:#9a6f00}.rate button.x[aria-pressed=true]{background:#c62828;border-color:#c62828}
+.rl{font-size:12px;color:var(--mut)}
+#fcLearn{margin:12px 0 0}
 #upd{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #upd a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
@@ -114,6 +133,11 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
 
 <main>
   <p class="hint" id="upd" hidden></p>
+  <section class="card" id="fcBox" hidden>
+    <div class="fch"><h2>Flugwetter – nächste 3 Tage</h2><span class="note" id="fcPlace"></span><button type="button" class="lnk" id="fcRe">Aktualisieren</button></div>
+    <div class="days" id="fcDays"></div>
+    <p class="note" id="fcLearn"></p>
+  </section>
   <section id="overview">
     <div class="bird" id="bird"></div>
     <div class="stats" id="stats"></div>
@@ -254,8 +278,8 @@ function claudeStore(db,fail){return{local:false,
   sub(n,cb){db.collection(n).onSnapshot(s=>cb(s.docs.map(x=>({...x.data(),id:x.id})),!s.metadata.fromCache),n==='settings'?()=>{}:fail)},
   set:(n,id,o)=>db.collection(n).doc(id).set(o),del:(n,id)=>db.collection(n).doc(id).delete()}}
 async function localStore(){let d=null;
-  try{d=await new Promise((res,rej)=>{const r=indexedDB.open('birdy',1);r.onupgradeneeded=()=>{for(const n of ['birds','entries','settings','photos'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{d=null}
-  const mem={birds:new Map(),entries:new Map(),settings:new Map(),photos:new Map()},L={};
+  try{d=await new Promise((res,rej)=>{const r=indexedDB.open('birdy',2);r.onupgradeneeded=()=>{for(const n of ['birds','entries','settings','photos','flugtage'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{d=null}
+  const mem={birds:new Map(),entries:new Map(),settings:new Map(),photos:new Map(),flugtage:new Map()},L={};
   const tx=(n,mode,fn)=>new Promise((res,rej)=>{const t=d.transaction(n,mode);const q=fn(t.objectStore(n));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
   const all=n=>d?new Promise((res,rej)=>{const t=d.transaction(n);const s=t.objectStore(n);const k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>res(v.result.map((x,i)=>({...x,id:k.result[i]})));t.onerror=()=>rej(t.error)}):Promise.resolve([...mem[n]].map(([id,x])=>({...x,id})));
   const emit=async n=>{if(L[n])L[n](await all(n),true)};
@@ -354,8 +378,9 @@ async function placeSearch(){const q=$('#placeQ').value.trim();if(!q||!wxMode())
 $('#placeGo').onclick=placeSearch;$('#placeQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();placeSearch()}});
 $('#places').addEventListener('click',async e=>{const c=e.target.closest('[data-pl]');if(!c)return;const p=places[+c.dataset.pl];if(!p)return;
   cfg=wxMode()==='aw'?{...cfg,place:p.name,key:p.key}:{...cfg,place:p.name,lat:p.lat,lon:p.lon};$('#placeBox').hidden=true;$('#places').innerHTML='';
-  try{await S?.set('settings','main',cfg)}catch{}wxInfo();wxFetch()});
-$('#placeChg').onclick=()=>{$('#placeBox').hidden=false;$('#placeQ').value='';$('#placeQ').focus()};
+  try{await S?.set('settings','main',cfg)}catch{}wxInfo();loadFc(true);if(placeFor==='fc'){placeFor='';return}wxFetch()});
+let placeFor='';
+$('#placeChg').onclick=()=>{placeFor='';$('#placeBox').hidden=false;$('#placeQ').value='';$('#placeQ').focus()};
 $('#wxBtn').onclick=wxFetch;
 
 /* ---------- Vögel ---------- */
@@ -435,11 +460,11 @@ function render(){if(!sel||!birds.some(b=>b.id===sel))sel=birds[0]?.id||null;tab
 
 /* ---------- CSV Export ---------- */
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const n=v=>v==null||v===''?'':String(v).replace('.',',');const r1=v=>v==null?null:Math.round(v*10)/10;
-  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Futter_gesamt_g','Futter_Stueck','Futter_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Fotos_Anzahl','Kommentar'];
+  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Flugtag','Futter_gesamt_g','Futter_Stueck','Futter_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Fotos_Anzahl','Kommentar'];
   const rows=[H.join(';')];const byB={};for(const e of [...entries].sort((a,b)=>a.ts<b.ts?-1:1))(byB[e.birdId]=byB[e.birdId]||[]).push(e);
   for(const id in byB){const b=birds.find(x=>x.id===id)||{name:'(gelöscht)',species:''};let p=null;for(const e of byB[id]){const d=e.weight!=null&&p!=null?r1(e.weight-p):null;if(e.weight!=null)p=e.weight;const [dt,tm]=e.ts.split('T');
     rows.push([q(b.name),q(b.species),q(b.sex),q(dt),q(tm||''),q(e.wtime),n(e.weight),n(d),n(b.kammer),n(e.weight!=null&&b.kammer?r1(e.weight-b.kammer):null),n(r1(e.weight!=null&&b.kammer?e.weight/b.kammer*100:null)),n(b.target),n(e.weight!=null&&b.target?r1(e.weight-b.target):null),
-      q(actsOf(e).join(', ')),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q((e.mood||[]).join(', ')),
+      q(actsOf(e).join(', ')),q(RS[(flights.find(f=>f.date===dt)||{}).rating]||''),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q((e.mood||[]).join(', ')),
       n(e.temp),n(e.feel),n(e.hum),q(e.wind),q(e.prec),q(e.sky),q(e.wxText),q(e.alert),q(e.wxSrc),q(e.place),n((e.photos||[]).length||null),q((e.comment||'').replace(/\r?\n/g,' '))].join(';'))}}
   return '﻿'+rows.join('\r\n')}
 $('#bExport').onclick=async()=>{if(!entries.length){toast('Noch keine Einträge zum Exportieren');return}const data=csv();const name=`birdy-${nowLocal().slice(0,10)}.csv`;
@@ -469,6 +494,64 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target
   try{const r=await importCSV(await f.text());toast(`Importiert: ${r.ne} Einträge${r.nb?`, ${r.nb} Vögel`:''}${r.sk?` · ${r.sk} übersprungen (schon vorhanden)`:''}`)}
   catch(err){toast(err&&err.code==='format'?'Das ist keine Birdy-CSV (Spalten Vogel/Datum fehlen)':'Import fehlgeschlagen')}});
 
+/* ---------- Flugwetter: 3-Tage-Vorhersage, Bewertung und Lernen ---------- */
+let fc=null,flights=[],fcBusy=false;
+const RL={g:'Fliegen gut',s:'Fliegen schwer',x:'Nicht möglich'},RS={g:'gut',s:'schwer',x:'nicht möglich'},VAL={g:0,s:1,x:2};
+const BFT=['Windstille','leiser Zug','leichte Brise','schwache Brise','mäßige Brise','frische Brise','starker Wind','steifer Wind','stürmischer Wind','Sturm','schwerer Sturm','orkanartiger Sturm','Orkan'];
+const bft=w=>{const t=[1,6,12,20,29,39,50,62,75,89,103,118];let b=0;while(b<t.length&&w>=t[b])b++;return b};
+const pDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const todayStr=()=>nowLocal().slice(0,10);
+const dayName=s=>{const d=Math.round((pDay(s)-pDay(todayStr()))/864e5);return d===0?'Heute':d===1?'Morgen':pDay(s).toLocaleDateString('de-DE',{weekday:'long'})};
+const kmh=v=>num((String(v??'').match(/(-?[\d.,]+)\s*km/)||[])[1]);
+async function forecast(){
+  if(wxMode()==='aw'){const r=await mcp.callTool('AccuWeather','widgets-daily-claude',{queryParams:{locationKey:String(cfg.key),unit:'metric',lang:'de'}});const L=(r.payload||{}).dailyForecast;if(!Array.isArray(L))throw{code:'tool_error'};
+    return L.map(d=>{const D=d.day||{},E=D.extended||{},Nn=d.night||{};return{date:String(d.date||'').slice(0,10),tmax:num(D.temperature),tmin:num(Nn.temperature),feel:num(D.realFeelValue),precip:Math.round(((num(E.rainValue)||0)+(num(E.iceValue)||0)+(num(E.snowValue)||0))*10)/10,pprob:num(D.precipValue),wind:kmh(E.wind),gust:kmh(E.gusts),text:String(D.phrase||'').slice(0,60)}}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&d.date>=todayStr()).slice(0,3)}
+  const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=kmh&forecast_days=3&timezone=auto`);const D=j.daily;if(!D||!Array.isArray(D.time))throw{code:'http'};
+  return D.time.map((t,i)=>({date:String(t),tmax:num(D.temperature_2m_max[i]),tmin:num(D.temperature_2m_min[i]),feel:num(D.apparent_temperature_min[i]),precip:num(D.precipitation_sum[i]),pprob:num(D.precipitation_probability_max[i]),wind:num(D.wind_speed_10m_max[i]),gust:num(D.wind_gusts_10m_max[i]),text:WMO(+D.weather_code[i])})).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,3)}
+async function loadFc(force){if(!wxMode()||!hasPlace()){renderFc();return}const key=[cfg.key,cfg.lat,cfg.lon].join('|');
+  if(!force&&fc&&fc.key===key&&Date.now()-fc.t<30*60e3){renderFc();return}if(fcBusy)return;fcBusy=true;renderFc();
+  try{const days=await forecast();fc={key,t:Date.now(),at:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),days};try{localStorage.setItem('birdy.fc',JSON.stringify(fc))}catch{}}
+  catch(e){let c=null;try{c=JSON.parse(localStorage.getItem('birdy.fc'))}catch{}if(c&&c.key===key&&Array.isArray(c.days)){fc={...c,at:c.at+', offline',days:c.days.filter(d=>d.date>=todayStr())}}else if(force)wxErr(e)}
+  fcBusy=false;renderFc()}
+// Merkmale eines Tages für den Vergleich (grob auf ähnliche Größenordnung gebracht)
+const feat=w=>[(w.precip||0)/2,(w.pprob||0)/40,(w.wind||0)/12,(w.gust||0)/20,(w.tmax??5)/12];
+function rule(w){const W=w.wind||0,Gu=w.gust||0,P=w.precip||0,Pp=w.pprob||0;
+  return W>=40||Gu>=60||P>=8||(Pp>=80&&P>=3)?'x':W>=25||Gu>=45||P>=2||Pp>=60?'s':'g'}
+function predict(w){const rated=flights.filter(f=>VAL[f.rating]!=null&&f.wx);
+  if((w.wind||0)>=55||(w.gust||0)>=80)return{c:'x',why:'Sturm – Fliegen ausgeschlossen'};
+  if(rated.length<4)return{c:rule(w),why:`Faustregel · lernt ab 4 bewerteten Tagen (${rated.length}/4)`};
+  const fw=feat(w),ds=rated.map(f=>{const a=feat(f.wx);let d=0;for(let i=0;i<a.length;i++)d+=(i===4?.3:1)*(a[i]-fw[i])**2;return{f,d:Math.sqrt(d)}}).sort((a,b)=>a.d-b.d);
+  const k=ds.slice(0,Math.min(5,ds.length));let sw=0,sv=0;for(const {f,d} of k){const wt=1/(d+.15);sw+=wt;sv+=wt*VAL[f.rating]}const v=sv/sw;
+  let c=v<.67?'g':v<1.34?'s':'x';const n=k[0].f;
+  if(k[0].d>1.5){const r=rule(w);if(VAL[r]>VAL[c])c=r;return{c,why:`Wetterlage noch nie bewertet – vorsichtig geschätzt`}}
+  return{c,why:`Gelernt aus ${rated.length} Tagen · ähnlich wie ${dDate(n.date)} (${RS[n.rating]})`}}
+function learnText(){const r=flights.filter(f=>VAL[f.rating]!=null&&f.wx);
+  if(!r.length)return'Bewerte nach dem Training, wie das Fliegen war. Ab 4 Bewertungen schätzt Birdy neue Tage nach deinen Erfahrungen ein.';
+  const g=r.filter(f=>f.rating==='g'),x=r.filter(f=>f.rating==='x'),mx=(a,k)=>Math.max(...a.map(f=>f.wx[k]||0)),mn=(a,k)=>Math.min(...a.map(f=>f.wx[k]||0)),out=[`${r.length} bewertete Tage.`];
+  if(g.length)out.push(`Gut geflogen bis Wind ${fmt(mx(g,'wind'))} km/h, Böen ${fmt(mx(g,'gust'))} km/h, Niederschlag ${fmt(mx(g,'precip'),1)} mm.`);
+  if(x.length)out.push(`Nicht möglich war es ab Wind ${fmt(mn(x,'wind'))} km/h bzw. Niederschlag ${fmt(mn(x,'precip'),1)} mm.`);
+  return out.join(' ')}
+function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;if(!m)return;
+  $('#fcRe').hidden=!hasPlace();$('#fcPlace').textContent=hasPlace()?cfg.place+(fc?.at?' · Stand '+fc.at:''):'';
+  if(!hasPlace()){box.innerHTML=`<p class="note" style="margin:0">Lege einmal den Ort deiner Voliere fest, dann siehst du hier Niederschlag und Wind für die nächsten Tage. <button type="button" class="lnk" id="fcSet">Ort wählen</button></p>`;$('#fcLearn').textContent='';return}
+  if(!fc||!fc.days.length){box.innerHTML=`<p class="note" style="margin:0">${fcBusy?'Vorhersage wird geladen …':'Vorhersage gerade nicht verfügbar.'}</p>`;$('#fcLearn').textContent=learnText();return}
+  box.innerHTML=fc.days.map(w=>{const p=predict(w),r=(flights.find(f=>f.date===w.date)||{}).rating||'',b=bft(w.wind||0);
+    const hiP=(w.precip||0)>=2||(w.pprob||0)>=60,hiW=(w.wind||0)>=25||(w.gust||0)>=45;
+    return `<article class="day ${p.c}" aria-label="${esc(dayName(w.date))}: ${esc(RL[p.c])}">
+     <div class="dh"><b>${esc(dayName(w.date))}<small>${esc(dDate(w.date))}${w.text?' · '+esc(w.text):''}</small></b><span class="badge ${p.c}">${RL[p.c]}</span></div>
+     <dl class="wv"><dt>Niederschlag</dt><dd class="${hiP?'hi':''}">${fmt(w.precip,1)} mm · ${fmt(w.pprob)} %</dd>
+      <dt>Wind</dt><dd class="${hiW?'hi':''}">${fmt(w.wind)} km/h · Böen ${fmt(w.gust)}</dd><dt></dt><dd style="font-weight:400">Bft ${b} – ${BFT[b]}</dd>
+      <dt>Temperatur</dt><dd>${fmt(w.tmin)} bis ${fmt(w.tmax)} °C</dd></dl>
+     <p class="why">${esc(p.why)}</p>
+     <div><span class="rl">Wie war das Fliegen?</span><div class="rate">${['g','s','x'].map(c=>`<button type="button" class="${c}" data-day="${esc(w.date)}" data-r="${c}" aria-pressed="${r===c}">${RS[c]}</button>`).join('')}</div></div></article>`}).join('');
+  $('#fcLearn').textContent=learnText()}
+$('#fcDays').addEventListener('click',async e=>{if(e.target.closest('#fcSet')){placeFor='fc';$('#placeBox').hidden=false;$('#placeBox').scrollIntoView({block:'center'});$('#placeQ').focus();return}
+  const b=e.target.closest('[data-r]');if(!b||!S||!fc)return;const w=fc.days.find(d=>d.date===b.dataset.day);if(!w)return;const old=flights.find(f=>f.date===w.date);
+  try{if(old&&old.rating===b.dataset.r){await S.del('flugtage',w.date);toast('Bewertung entfernt')}
+    else{await S.set('flugtage',w.date,{date:w.date,rating:b.dataset.r,wx:{precip:w.precip,pprob:w.pprob,wind:w.wind,gust:w.gust,tmax:w.tmax,tmin:w.tmin,feel:w.feel,text:w.text},place:cfg.place||'',updated:new Date().toISOString()});toast(`${dayName(w.date)}: ${RS[b.dataset.r]} gespeichert`)}}
+  catch{toast('Speichern fehlgeschlagen')}});
+$('#fcRe').onclick=()=>loadFc(true);
+
 /* ---------- App (Android): Zurück-Taste, Version, Updates ---------- */
 async function appInfo(){let build=0;
   try{const i=await CP.App.getInfo();build=parseInt(i.build)||0;$('#ver').textContent='Birdy '+i.version}catch{}
@@ -482,14 +565,15 @@ if(NATIVE){try{CP.App?.addListener('backButton',()=>{const d=[...document.queryS
 const use=n=>{try{return INCLAUDE?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
 const stEl=$('#status');let live=false;
 function startStore(){
-  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null};wxInfo()});
+  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null};wxInfo();loadFc()});
+  S.sub('flugtage',d=>{flights=d.map(f=>({...f,date:String(f.date||f.id)}));renderFc()});
   S.sub('birds',d=>{birds=d.sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render()});
   S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert · zur Sicherung regelmäßig als CSV exportieren`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
   render();wxInfo()}
 resetForm();render();
 (async()=>{
   if(INCLAUDE){const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);
-    use('downloads').then(x=>{dl=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo()});
+    use('downloads').then(x=>{dl=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo();loadFc()});
     const db=await use('db');
     if(db){S=claudeStore(db,()=>{clearTimeout(tmo);stEl.textContent='Verbindung zu den gespeicherten Daten unterbrochen. Seite später neu öffnen.'});startStore();return}
     clearTimeout(tmo)}
