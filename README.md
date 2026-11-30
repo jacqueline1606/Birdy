@@ -40,6 +40,7 @@ Die App liest dafür `version.json` von der Web-App-Seite.
 - **Pflegevögel (Auffangstation):** Stammdaten (Aufnahme, Fundort, Zustand, Diagnose, Tierarzt, Status), Tagescheck mit Gewicht, Atzung, Schmerz, Befinden, Fortschritt und Befund; Medikamentenplan zum Abhaken; Akte mit Röntgenbildern, Arztbriefen und Befunden; **PDF-Patientenbericht** fürs Veterinäramt
 - **Erinnerungen an Medikamente:** in der Android-App als geplante Benachrichtigungen (auch bei geschlossener App, mit „Gegeben“-Knopf), in der Web-App solange geöffnet
 - **Automatische Sicherung:** täglich/wöchentlich/monatlich, auf Android still in Dokumente/Birdy, in der Web-App mit Hinweis zum Herunterladen; Wiederherstellen aus .json
+- **Sprache:** Deutsch oder Englisch (Zahnrad → Darstellung → Sprache). Übersetzungen in `i18n/en.py`, einbauen mit `python3 i18n/build.py`. CSV-Spalten bleiben deutsch.
 - **Darstellung:** Farbschemen Leder, Wald, Himmel, Heide, Schiefer, Papier – jeweils hell, dunkel oder automatisch
 - **CSV-Export** (Semikolon-getrennt, Excel-tauglich) und **CSV-Import**
 
