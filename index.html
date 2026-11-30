@@ -897,7 +897,7 @@ $('#iFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
       iSheets=sh;if(sh.length>1){$('#iSheet').innerHTML=sh.map((s,i)=>`<option value="${i}">${esc(s.name)} (${s.rows.length} Zeilen)</option>`).join('');$('#iSheetBox').hidden=false}
       iLoad(sh[0].rows.map(r=>r.join('\t')).join('\n'),false);imsg(`${f.name}: ${sh[0].rows.length} Zeilen gelesen.`)}
     else if(/\.(xls|ods|numbers)$/i.test(f.name)){toast('Bitte in Excel/Numbers als .xlsx oder .csv speichern');imsg('Ältere .xls-, .ods- und Numbers-Dateien kann Birdy nicht direkt lesen. Bitte als .xlsx oder .csv speichern – oder die Tabelle kopieren und oben einfügen.')}
-    else{let t=await f.text();if(t.includes('�')){try{t=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch{}}iLoad(t.replace(/^﻿/,''),false);imsg(`${f.name}: ${iRows.length} Zeilen gelesen.`)}}
+    else{let t=await f.text();if(t.includes('\uFFFD')){try{t=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch{}}iLoad(t.replace(/^﻿/,''),false);imsg(`${f.name}: ${iRows.length} Zeilen gelesen.`)}}
   catch(err){toast(err&&err.code==='nodecomp'?'Dieses Gerät kann .xlsx nicht entpacken – bitte als CSV speichern':'Datei konnte nicht gelesen werden')}};
 /* Foto: Texterkennung */
 let sampleApi=null;
