@@ -68,7 +68,7 @@ jobs:
           "$BT/apksigner" sign --ks signing/birdy-release.jks --ks-key-alias birdy --ks-pass env:PW --key-pass env:PW --out birdy.apk "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" verify --print-certs birdy.apk | head -3
           AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore signing/birdy-release.jks -storepass "$PW" -keypass "$PW" -signedjar birdy.aab "$AAB" birdy
+          jarsigner -sigalg SHA256withECDSA -digestalg SHA-256 -keystore signing/birdy-release.jks -storepass "$PW" -keypass "$PW" -signedjar birdy.aab "$AAB" birdy
           jarsigner -verify birdy.aab | tail -1
 
       - name: Release veröffentlichen
