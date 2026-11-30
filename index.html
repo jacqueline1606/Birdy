@@ -118,6 +118,14 @@ dialog::backdrop{background:#000a}
 .rate button.g[aria-pressed=true]{background:#2f7d4f;border-color:#2f7d4f}.rate button.s[aria-pressed=true]{background:#9a6f00;border-color:#9a6f00}.rate button.x[aria-pressed=true]{background:#c62828;border-color:#c62828}
 .rl{font-size:12px;color:var(--mut)}
 #fcLearn{margin:12px 0 0}
+.sun{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mut)}.sun b{color:var(--ink);font-weight:600}
+.slots{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.slots th,.slots td{padding:3px 4px;text-align:right;white-space:nowrap}
+.slots th:first-child,.slots td:first-child{text-align:left;color:var(--mut);font-weight:400}
+.slots thead th{font-weight:700;border-bottom:1px solid var(--line)}.slots thead small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.slots .hi{color:var(--warn);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:baseline}.dot.g{background:#2f7d4f}.dot.s{background:#c99200}.dot.x{background:#c62828}
+.slots tr.best th{background:light-dark(#e7f3ec,#15291e)}
 #upd{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #upd a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
@@ -513,11 +521,36 @@ const pDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const todayStr=()=>nowLocal().slice(0,10);
 const dayName=s=>{const d=Math.round((pDay(s)-pDay(todayStr()))/864e5);return d===0?'Heute':d===1?'Morgen':pDay(s).toLocaleDateString('de-DE',{weekday:'long'})};
 const kmh=v=>num((String(v??'').match(/(-?[\d.,]+)\s*km/)||[])[1]);
+const hm=v=>{const m=String(v??'').match(/T(\d{2}:\d{2})/);return m?m[1]:null};
+const SLOTS=[{n:'Morgens',a:7,b:10},{n:'Mittags',a:11,b:14},{n:'Abends',a:15,b:18}];
+function slotsOf(H,date){if(!H||!Array.isArray(H.time))return null;
+  return SLOTS.map(sl=>{const ix=[];H.time.forEach((t,i)=>{if(String(t).slice(0,10)!==date)return;const h=+String(t).slice(11,13);if(h>=sl.a&&h<=sl.b)ix.push(i)});if(!ix.length)return null;
+    const v=k=>ix.map(i=>num(H[k]?.[i])).filter(x=>x!=null),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,mx=a=>a.length?Math.max(...a):null,sm=a=>a.length?a.reduce((x,y)=>x+y,0):null;
+    return{n:sl.n,a:sl.a,b:sl.b+1,temp:avg(v('temperature_2m')),precip:sm(v('precipitation')),pprob:mx(v('precipitation_probability')),wind:mx(v('wind_speed_10m')),gust:mx(v('wind_gusts_10m'))}})}
+// Sonnenauf-/untergang (NOAA-Näherung, Ortszeit des Geräts) für die AccuWeather-Variante
+function sunCalc(date,lat,lon){const d=pDay(date),N=Math.round((d-new Date(d.getFullYear(),0,0))/864e5),r=Math.PI/180,g=2*Math.PI/365*(N-1);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const c=Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(de))-Math.tan(lat*r)*Math.tan(de);if(c>1||c<-1)return[null,null];
+  const ha=Math.acos(c)/r,tz=-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset(),noon=720-4*lon-eq+tz,f=m=>`${pad(Math.floor(m/60)%24)}:${pad(Math.round(m%60)%60)}`;
+  return[f(noon-4*ha),f(noon+4*ha)]}
+const slotRule=w=>{const W=w.wind||0,Gu=w.gust||0,P=w.precip||0,Pp=w.pprob||0;return W>=40||Gu>=60||P>=2.5?'x':W>=25||Gu>=45||P>=.5||Pp>=60?'s':'g'};
+const dayLen=(a,b)=>{if(!a||!b)return'';const m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));return m>0?`${Math.floor(m/60)} h ${m%60} min`:''};
+function slotTable(w){const L=(w.slots||[]).filter(Boolean);if(!L.length)return'';
+  const sc=L.map(x=>(x.wind||0)+(x.gust||0)*.5+(x.precip||0)*15+(x.pprob||0)*.1),bi=sc.indexOf(Math.min(...sc));
+  const td=(x,f,hi)=>`<td class="${hi?'hi':''}">${f}</td>`;
+  return `<table class="slots"><thead><tr><th></th>${L.map((x,i)=>`<th${i===bi?' title="ruhigste Tageszeit"':''}><span class="dot ${slotRule(x)}"></span>${x.n}${i===bi?' ★':''}<small>${pad(x.a)}–${pad(x.b)} Uhr</small></th>`).join('')}</tr></thead><tbody>
+   <tr><td>Temp.</td>${L.map(x=>td(x,fmt(x.temp)+' °C')).join('')}</tr>
+   <tr><td>Regen</td>${L.map(x=>td(x,fmt(x.precip,1)+' mm',(x.precip||0)>=.5)).join('')}</tr>
+   <tr><td>Wahrsch.</td>${L.map(x=>td(x,fmt(x.pprob)+' %',(x.pprob||0)>=60)).join('')}</tr>
+   <tr><td>Wind</td>${L.map(x=>td(x,fmt(x.wind)+' km/h',(x.wind||0)>=25)).join('')}</tr>
+   <tr><td>Böen</td>${L.map(x=>td(x,fmt(x.gust)+' km/h',(x.gust||0)>=45)).join('')}</tr></tbody></table>`}
 async function forecast(){
   if(wxMode()==='aw'){const r=await mcp.callTool('AccuWeather','widgets-daily-claude',{queryParams:{locationKey:String(cfg.key),unit:'metric',lang:'de'}});const L=(r.payload||{}).dailyForecast;if(!Array.isArray(L))throw{code:'tool_error'};
-    return L.map(d=>{const D=d.day||{},E=D.extended||{},Nn=d.night||{};return{date:String(d.date||'').slice(0,10),tmax:num(D.temperature),tmin:num(Nn.temperature),feel:num(D.realFeelValue),precip:Math.round(((num(E.rainValue)||0)+(num(E.iceValue)||0)+(num(E.snowValue)||0))*10)/10,pprob:num(D.precipValue),wind:kmh(E.wind),gust:kmh(E.gusts),text:String(D.phrase||'').slice(0,60)}}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&d.date>=todayStr()).slice(0,3)}
-  const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=kmh&forecast_days=3&timezone=auto`);const D=j.daily;if(!D||!Array.isArray(D.time))throw{code:'http'};
-  return D.time.map((t,i)=>({date:String(t),tmax:num(D.temperature_2m_max[i]),tmin:num(D.temperature_2m_min[i]),feel:num(D.apparent_temperature_min[i]),precip:num(D.precipitation_sum[i]),pprob:num(D.precipitation_probability_max[i]),wind:num(D.wind_speed_10m_max[i]),gust:num(D.wind_gusts_10m_max[i]),text:WMO(+D.weather_code[i])})).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,3)}
+    const li=((r.payload||{}).location||{}).info||{},la=num(li.latitude),lo=num(li.longitude);
+    return L.map(d=>{const D=d.day||{},E=D.extended||{},Nn=d.night||{},dt=String(d.date||'').slice(0,10),su=la!=null&&lo!=null&&/^\d{4}-/.test(dt)?sunCalc(dt,la,lo):[null,null];return{date:dt,sunrise:su[0],sunset:su[1],tmax:num(D.temperature),tmin:num(Nn.temperature),feel:num(D.realFeelValue),precip:Math.round(((num(E.rainValue)||0)+(num(E.iceValue)||0)+(num(E.snowValue)||0))*10)/10,pprob:num(D.precipValue),wind:kmh(E.wind),gust:kmh(E.gusts),text:String(D.phrase||'').slice(0,60)}}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&d.date>=todayStr()).slice(0,3)}
+  const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh&forecast_days=3&timezone=auto`);const D=j.daily,H=j.hourly;if(!D||!Array.isArray(D.time))throw{code:'http'};
+  return D.time.map((t,i)=>({date:String(t),tmax:num(D.temperature_2m_max[i]),tmin:num(D.temperature_2m_min[i]),feel:num(D.apparent_temperature_min[i]),precip:num(D.precipitation_sum[i]),pprob:num(D.precipitation_probability_max[i]),wind:num(D.wind_speed_10m_max[i]),gust:num(D.wind_gusts_10m_max[i]),text:WMO(+D.weather_code[i]),sunrise:hm(D.sunrise?.[i]),sunset:hm(D.sunset?.[i]),slots:slotsOf(H,String(t))})).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,3)}
 async function loadFc(force){if(!wxMode()||!hasPlace()){renderFc();return}const key=[cfg.key,cfg.lat,cfg.lon].join('|');
   if(!force&&fc&&fc.key===key&&Date.now()-fc.t<30*60e3){renderFc();return}if(fcBusy)return;fcBusy=true;renderFc();
   try{const days=await forecast();fc={key,t:Date.now(),at:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),days};try{localStorage.setItem('birdy.fc',JSON.stringify(fc))}catch{}}
@@ -552,7 +585,9 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
      <dl class="wv"><dt>Niederschlag</dt><dd class="${hiP?'hi':''}">${fmt(w.precip,1)} mm · ${fmt(w.pprob)} %</dd>
       <dt>Wind</dt><dd class="${hiW?'hi':''}">${fmt(w.wind)} km/h · Böen ${fmt(w.gust)}</dd><dt></dt><dd style="font-weight:400">Bft ${b} – ${BFT[b]}</dd>
       <dt>Temperatur</dt><dd>${fmt(w.tmin)} bis ${fmt(w.tmax)} °C</dd></dl>
-     <p class="why">${esc(p.why)}</p>
+     ${w.sunrise||w.sunset?`<div class="sun"><span>Sonnenaufgang <b>${esc(w.sunrise||'–')}</b></span><span>Sonnenuntergang <b>${esc(w.sunset||'–')}</b></span>${dayLen(w.sunrise,w.sunset)?`<span>Tageslicht ${dayLen(w.sunrise,w.sunset)}</span>`:''}</div>`:''}
+     ${slotTable(w)}
+     <p class="why">${esc(p.why)}${(w.slots||[]).some(Boolean)?' · ★ ruhigste Tageszeit':''}</p>
      <div><span class="rl">Wie war das Fliegen?</span><div class="rate">${['g','s','x'].map(c=>`<button type="button" class="${c}" data-day="${esc(w.date)}" data-r="${c}" aria-pressed="${r===c}">${RS[c]}</button>`).join('')}</div></div></article>`}).join('');
   $('#fcLearn').textContent=learnText()}
 $('#fcDays').addEventListener('click',async e=>{if(e.target.closest('#fcSet')){placeFor='fc';$('#placeBox').hidden=false;$('#placeBox').scrollIntoView({block:'center'});$('#placeQ').focus();return}
