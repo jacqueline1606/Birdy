@@ -1043,7 +1043,7 @@ function sightSet(k,revId){const mine=sights.filter(s=>(s.revier||'')===(revId||
 function act(k,h,sr,ss,wx,revId,SS){const m=actModel(k,h,sr,ss,wx);const S0=SS||sightSet(k,revId);const n=S0.pos.length+S0.neg.length;if(!n)return Math.min(1,m.v*m.f);
   const at=s=>s.anc==='sr'?sr+s.off:s.anc==='ss'?ss+s.off:s.off,ker=t=>Math.exp(-((h-t)**2)/(2*.75*.75));
   let P=0,N=0;for(const s of S0.pos)P+=ker(at(s))*((s.amount||2)/2);for(const s of S0.neg)N+=ker(at(s));
-  const L=P/(P+N+.3),a=Math.min(.4,n/(n+15));return Math.min(1,((1-a)*m.v+a*L)*m.f)}
+  const L=P/(P+N+.3),a=Math.min(.5,n/(n+10));return Math.min(1,((1-a)*m.v+a*L)*m.f)}
 function bestWindow(w,species,revId,falcon,dayC){const sr=hdec(w.sunrise),ss=hdec(w.sunset);if(!species.length||sr==null||ss==null)return null;
   const SS={};for(const k of species)SS[k]=sightSet(k,revId);
   const wxAt=h=>(w.hours||[]).find(x=>x.h===h)||{precip:(w.precip||0)/24,wind:w.wind,gust:w.gust,temp:w.tmax};
@@ -1175,7 +1175,7 @@ $('#revInfo').addEventListener('click',e=>{if(e.target.closest('#revEdit'))openR
 
 /* ---------- Wildarten-Auswahl und Wissen ---------- */
 function wildUI(){const s2=new Set(cfg.wild||[]);$('#wildSel').innerHTML=Object.keys(WILD).map(k=>`<button type="button" class="chip" data-wild="${k}" aria-pressed="${s2.has(k)}">${WILD[k].n}</button>`).join('');
-  $('#knowBody').innerHTML=`<dl>${Object.keys(WILD).map(k=>{const n=sights.filter(s=>!s.none&&(s.species||[]).includes(k)).length;return`<dt>${WILD[k].n}${n?` · ${n} eigene Sichtungen`:''}</dt><dd>${esc(WILD[k].info)}</dd>`}).join('')}</dl><p class="note">Typische Muster nach Wildbiologie und Jagdpraxis – örtlich und je nach Jahreszeit, Jagddruck und Störungen verschieden. Wetter verändert die Aktivität: Regen und starker Wind drücken sie bei Hase, Kaninchen und Rabenvögeln, Frost lässt tagsüber mehr Nahrung suchen. Grundlage ist immer das natürliche Verhalten der Wildart nach Tageszeit und Wetter; deine Sichtungen passen die Balken nur zusätzlich an dein Revier an (höchstens zu 40 %, ab 5 Sichtungen in einem Revier mit dessen Sichtungen). Jagd- und Schonzeiten sowie die Regeln zur Beizjagd prüft die App nicht.</p>`;
+  $('#knowBody').innerHTML=`<dl>${Object.keys(WILD).map(k=>{const n=sights.filter(s=>!s.none&&(s.species||[]).includes(k)).length;return`<dt>${WILD[k].n}${n?` · ${n} eigene Sichtungen`:''}</dt><dd>${esc(WILD[k].info)}</dd>`}).join('')}</dl><p class="note">Typische Muster nach Wildbiologie und Jagdpraxis – örtlich und je nach Jahreszeit, Jagddruck und Störungen verschieden. Wetter verändert die Aktivität: Regen und starker Wind drücken sie bei Hase, Kaninchen und Rabenvögeln, Frost lässt tagsüber mehr Nahrung suchen. Grundlage ist immer das natürliche Verhalten der Wildart nach Tageszeit und Wetter; deine Sichtungen passen die Balken nur zusätzlich an dein Revier an (höchstens zu 50 %, ab 5 Sichtungen in einem Revier mit dessen Sichtungen). Jagd- und Schonzeiten sowie die Regeln zur Beizjagd prüft die App nicht.</p>`;
   sightList()}
 $('#wildSel').addEventListener('click',async e=>{const b=e.target.closest('[data-wild]');if(!b||!S)return;const s2=new Set(cfg.wild||[]);s2.has(b.dataset.wild)?s2.delete(b.dataset.wild):s2.add(b.dataset.wild);
   cfg={...cfg,wild:[...s2]};wildUI();renderFc();try{await S.set('settings','main',cfg)}catch{toast('Speichern fehlgeschlagen')}});
