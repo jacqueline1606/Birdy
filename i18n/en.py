@@ -724,3 +724,4 @@ EXACT.update({
 })
 PHRASE.update({"gegeben": "given", "von": "of", "bis offen": "until open", "Zeitraum": "Period", "Uhr ·": "·", "liegt der Akte bei": "attached to the records",
  "Röntgen": "X-ray", "Arztbrief": "Vet letter", "Befund": "Findings", "Labor": "lab"})
+PHRASE.update({"Steinkauz": "Little owl", "Waldkauz": "Tawny owl", "Waldohreule": "Long-eared owl"})
