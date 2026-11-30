@@ -45,25 +45,12 @@ Jede Änderung auf `main` baut über GitHub Actions automatisch eine neue, signi
 | Browser | Browser (IndexedDB) | Browser | Open-Meteo | Download |
 | Claude-Artifact | Claude `db` | Claude `assets` | AccuWeather-Connector | `downloads` |
 
-## Signaturschlüssel (einmalig einrichten)
+## Signaturschlüssel
 
-Android installiert ein Update nur, wenn es mit **demselben Schlüssel** signiert ist wie die installierte App. Der Build braucht deshalb zwei Repository-Secrets (*Settings → Secrets and variables → Actions*):
+Android installiert ein Update nur, wenn es mit **demselben Schlüssel** signiert ist wie die installierte App. Der Schlüssel liegt deshalb im (privaten) Repository unter `signing/` (`birdy-release.jks`, Alias `birdy`, Passwort in `signing/passwort.txt`) und wird bei jedem Build verwendet.
 
-| Secret | Inhalt |
-|---|---|
-| `KEYSTORE_BASE64` | Die Keystore-Datei (`birdy-release.jks`, Alias `birdy`) als Base64 |
-| `KEYSTORE_PASSWORD` | Passwort von Keystore und Schlüssel |
-
-Schlüssel erzeugen und hinterlegen (mit installiertem Java und GitHub CLI):
-
-```bash
-keytool -genkeypair -keystore birdy-release.jks -alias birdy -keyalg RSA -keysize 4096 \
-  -validity 36500 -dname "CN=Birdy, C=DE"
-base64 -w0 birdy-release.jks | gh secret set KEYSTORE_BASE64 -R jacqueline1606/Birdy
-gh secret set KEYSTORE_PASSWORD -R jacqueline1606/Birdy
-```
-
-Bewahre `birdy-release.jks` und das Passwort sicher auf (nicht im Repository). Geht der Schlüssel verloren, muss die App deinstalliert und neu installiert werden, und die Daten auf dem Handy gehen dabei verloren (vorher CSV exportieren).
+- **Nicht löschen oder austauschen.** Ein neuer Schlüssel bedeutet: App deinstallieren und neu installieren, die Daten auf dem Handy gehen dabei verloren (vorher CSV exportieren).
+- Wer Zugriff auf das Repository hat, kann damit Birdy-Updates signieren. Das Repository deshalb **privat lassen**.
 
 ## CSV-Spalten
 

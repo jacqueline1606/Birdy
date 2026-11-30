@@ -1,5 +1,6 @@
 node_modules/
 www/
 android/
-*.jks
 *.keystore
+*.jks
+!signing/birdy-release.jks
