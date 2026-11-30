@@ -161,6 +161,7 @@ dialog::backdrop{background:#000a}
 .rank{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--card);font-size:14px}
 .rank table{width:100%;border-collapse:collapse;margin-top:6px}.rank th{text-align:left;padding:4px 8px 4px 0;white-space:nowrap;vertical-align:top}.rank td{padding:4px 0;vertical-align:top}
 .rank .rk{color:var(--mut);font-size:12px;padding-left:8px}
+.rank .ri{display:block;white-space:nowrap;line-height:1.5}
 .sight{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--card)}
 .slist{list-style:none;padding:0;margin:8px 0}.slist li{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}
 .wr sup{font-size:10px;color:var(--blu)}
@@ -881,7 +882,7 @@ function rankBlock(){const L=allLocs();if(L.length<2)return'';const fc0=fcOf(L[0
     return{l,c:p.c,B,score:p.c==='x'?-1:(B&&B.ok?B.bs:0)-(p.c==='s'?.05:0)}}).filter(Boolean).sort((a,b)=>b.score-a.score);
     const top=res[0];if(!top)return'';
     const txt=top.c==='x'?'nirgends fliegbar':`${esc(top.l.id?top.l.name:'Heimatort')}${top.B&&top.B.ok?` · ${pad(top.B.bh)}–${pad(top.B.bh+2)} Uhr${top.B.on.length?' · '+esc(top.B.on.join(', ')):''}`:' · Wetter ok, wenig Wildaktivität'}`;
-    return`<tr><th>${esc(dayName(d0.date))}</th><td><span class="dot ${top.c}"></span>${txt}</td><td class="rk">${res.slice(1).map(r=>`<span class="dot ${r.c}"></span>${esc(r.l.id?r.l.name:'Heimatort')}`).join(' ')}</td></tr>`}).join('');
+    return`<tr><th>${esc(dayName(d0.date))}</th><td><span class="dot ${top.c}"></span>${txt}</td><td class="rk">${res.slice(1).map(r=>`<span class="ri"><span class="dot ${r.c}"></span>${esc(r.l.id?r.l.name:'Heimatort')}</span>`).join('')}</td></tr>`}).join('');
   return`<div class="rank"><b>Bestes Revier</b><table>${rows}</table></div>`}
 
 /* ---------- Darstellung ---------- */
