@@ -205,6 +205,7 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
 
 <main>
   <p class="hint" id="upd" hidden></p>
+  <p class="hint" id="bkDue" hidden></p>
   <div class="bird" id="bird"></div>
   <div class="secv" id="sec-jagd" role="tabpanel">
   <div class="ready" id="ready"></div>
@@ -332,6 +333,13 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
   <div class="row"><div><label class="l" for="stTel">Telefon / E-Mail</label><input id="stTel" maxlength="120"></div><div><label class="l" for="stReg">Genehmigung / Az.</label><input id="stReg" maxlength="80"></div></div>
   <label class="l" for="stWho">Verantwortliche Person</label><input id="stWho" maxlength="120">
   <button type="button" class="btn" id="stSave" style="margin-top:10px">Station speichern</button>
+  <h3>Automatische Sicherung</h3>
+  <p class="note" id="bkInfo" style="margin-top:0"></p>
+  <div class="row"><div><label class="l" for="bkFreq">Sichern</label><select id="bkFreq"><option value="0">aus</option><option value="1">täglich</option><option value="7">wöchentlich</option><option value="30">monatlich</option></select></div>
+    <div><label class="l" for="bkKeep">Aufbewahren</label><select id="bkKeep"><option value="3">letzte 3</option><option value="5">letzte 5</option><option value="10">letzte 10</option><option value="0">alle</option></select></div></div>
+  <label class="toggle"><input type="checkbox" id="bkBlobs"> Fotos und Dokumente mitsichern (Datei wird größer)</label>
+  <p class="note" id="bkLast"></p>
+  <div class="fr"><button type="button" class="btn" id="bkNow">Jetzt sichern</button><label class="btn file" id="bkResL"><input id="bkRes" type="file" accept=".json,application/json">Sicherung wiederherstellen</label></div>
   <h3>Daten</h3>
   <div class="fr"><button class="btn" id="bExport" type="button">CSV exportieren</button>
   <label class="btn file" id="impL"><input id="imp" type="file" accept=".csv,text/csv,text/plain">CSV importieren</label>
@@ -456,7 +464,7 @@ const fmt=(n,d=0)=>n==null?'–':n.toLocaleString('de-DE',{maximumFractionDigits
 const sg=(v,d=1)=>v==null?'':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),d);
 const pad=n=>String(n).padStart(2,'0');
 const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const nowLocal=(d=new Date())=>{return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const dDate=ts=>{const [d]=ts.split('T');const [y,m,da]=d.split('-');return `${da}.${m}.${y}`};
 const dShort=ts=>{const [d]=ts.split('T');const [,m,da]=d.split('-');return `${da}.${m}.`};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
@@ -1345,6 +1353,59 @@ $('#remMute').addEventListener('click',e=>{const c=e.target.closest('[data-mute]
 $('#remExact').onclick=async()=>{try{await LN.changeExactNotificationSetting()}catch{toast('Bitte in den Android-Einstellungen „Wecker und Erinnerungen“ für Birdy erlauben')}};
 $('#remTest').onclick=async()=>{const m=remMode();if(m==='native'){try{await LN.schedule({notifications:[{id:nid('test'+Date.now()),title:'Birdy: Test-Erinnerung',body:'So sehen Erinnerungen an Medikamente aus.',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast('Test kommt in 5 Sekunden')}catch{toast('Test nicht möglich')}}
   else if(m==='web'){if(Notification.permission!=='granted'){toast('Bitte zuerst Erinnerungen einschalten');return}webShow('Birdy: Test-Erinnerung','So sehen Erinnerungen an Medikamente aus.',{gabe:'test',bird:'',date:todayStr()});toast('Test gesendet')}};
+/* ---------- Automatische Sicherung ---------- */
+let bk={freq:0,keep:5,blobs:false,last:''};try{bk={...bk,...JSON.parse(localStorage.getItem('birdy.backup')||'{}')}}catch{}
+let bkStarted=false,bkBusy=false;
+const bkSave=()=>{try{localStorage.setItem('birdy.backup',JSON.stringify(bk))}catch{}};
+const BK_DIR='Birdy';
+const bkMode=()=>NATIVE&&CP.Filesystem?'native':INCLAUDE?'claude':'web';
+const bkDue=()=>bk.freq>0&&(!bk.last||(Date.now()-Date.parse(bk.last))>=bk.freq*864e5-36e5);
+function bkCollect(){return{birds,entries,settings:[{...cfg,id:'main'}],flugtage:flights,reviere,sichtungen:sights,medis,gaben,dokumente:docs}}
+function bkIds(o,set){if(Array.isArray(o))o.forEach(x=>bkIds(x,set));else if(o&&typeof o==='object'){for(const [k,v] of Object.entries(o)){if((k==='photo'||k==='file'||k==='thumb')&&okId(v))set.add(v);else if(k==='photos'&&Array.isArray(v))v.forEach(x=>{if(okId(x))set.add(x);else if(x&&okId(x.id))set.add(x.id)});else if(v&&typeof v==='object')bkIds(v,set)}}return set}
+const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(b)});
+async function bkBuild(withBlobs){const data=bkCollect();const out={app:'birdy',format:1,version:VER,created:new Date().toISOString(),data};
+  if(withBlobs){out.blobs={};for(const id of bkIds(data,new Set())){try{const b=await blobOf(id);if(b)out.blobs[id]=await toDataURL(b)}catch{}}}
+  return JSON.stringify(out)}
+const bkName=()=>`birdy-sicherung-${nowLocal().slice(0,16).replace('T','_').replace(':','-')}.json`;
+async function bkNative(json,name){const FS=CP.Filesystem;let dir='DOCUMENTS';
+  try{await FS.writeFile({path:BK_DIR+'/'+name,data:json,directory:dir,encoding:'utf8',recursive:true})}
+  catch(e){dir='DATA';await FS.writeFile({path:BK_DIR+'/'+name,data:json,directory:dir,encoding:'utf8',recursive:true})}
+  if(bk.keep>0){try{const {files}=await FS.readdir({path:BK_DIR,directory:dir});const n=files.map(f=>typeof f==='string'?f:f.name).filter(f=>/^birdy-sicherung-.*\.json$/.test(f)).sort();for(const f of n.slice(0,Math.max(0,n.length-bk.keep)))await FS.deleteFile({path:BK_DIR+'/'+f,directory:dir})}catch{}}
+  return dir==='DOCUMENTS'?'Dokumente/Birdy':'App-Speicher (Birdy)'}
+async function bkRun(manual){if(bkBusy||!S)return;bkBusy=true;try{const name=bkName(),json=await bkBuild(bk.blobs);
+    if(bkMode()==='native'&&!manual){const where=await bkNative(json,name);bk.last=new Date().toISOString();bkSave();toast('Automatisch gesichert: '+where)}
+    else if(bkMode()==='native'){const where=await bkNative(json,name);bk.last=new Date().toISOString();bkSave();toast('Gesichert in '+where);try{await shareBlob(new Blob([json],{type:'application/json'}),name)}catch{}}
+    else{await exportFile(name,new Blob([json],{type:'application/json'}));bk.last=new Date().toISOString();bkSave()}
+  }catch(e){toast('Sicherung fehlgeschlagen')}finally{bkBusy=false;bkUI();bkBanner()}}
+function bkBanner(){const el=$('#bkDue');if(!el)return;const show=bkDue()&&bkMode()!=='native'&&(entries.length||birds.length);el.hidden=!show;
+  if(show)el.innerHTML=`Sicherung fällig${bk.last?' (zuletzt '+esc(dDate(nowLocal(new Date(bk.last))))+')':''} · <button type="button" class="lnk" id="bkGo">Jetzt sichern</button> · <button type="button" class="lnk" id="bkLater">später</button>`}
+document.addEventListener('click',e=>{if(e.target.id==='bkGo')bkRun(true);if(e.target.id==='bkLater'){$('#bkDue').hidden=true}});
+function bkCheck(){if(!bkDue())return bkBanner();if(bkMode()==='native')bkRun(false);else bkBanner()}
+function bkUI(){const info=$('#bkInfo');if(!info)return;const m=bkMode();
+  info.textContent=m==='native'?'Birdy speichert die Sicherung automatisch im Ordner Dokumente/Birdy auf dem Handy – auch ohne Internet. Mit „Jetzt sichern“ kannst du sie zusätzlich z. B. in Google Drive ablegen.'
+    :m==='claude'?'Deine Daten liegen hier schon gesichert in deinem Claude-Konto. Die Sicherung lädt zusätzlich eine Datei herunter; wenn sie fällig ist, erinnert dich Birdy.'
+    :'Im Browser darf Birdy keine Dateien von selbst speichern. Wenn eine Sicherung fällig ist, erscheint oben ein Hinweis – ein Tipp lädt sie herunter (iPhone: „In Dateien sichern“).';
+  $('#bkFreq').value=String(bk.freq);$('#bkKeep').value=String(bk.keep);$('#bkBlobs').checked=!!bk.blobs;$('#bkKeep').parentElement.hidden=m!=='native';
+  $('#bkLast').textContent='Noch keine Sicherung.';
+  if(bk.last){const d=new Date(bk.last);$('#bkLast').textContent=`Letzte Sicherung: ${dDate(nowLocal(d).slice(0,10))}, ${nowLocal(d).slice(11,16)} Uhr`}
+  if(bk.freq>0&&bk.last){const n=new Date(Date.parse(bk.last)+bk.freq*864e5);$('#bkLast').textContent+=` · nächste ab ${dDate(nowLocal(n).slice(0,10))}`}
+  $('#bkResL').hidden=!S}
+$('#bkFreq').onchange=e=>{bk.freq=+e.target.value;bkSave();bkUI();if(bk.freq)bkCheck();else bkBanner()};
+$('#bkKeep').onchange=e=>{bk.keep=+e.target.value;bkSave()};
+$('#bkBlobs').onchange=e=>{bk.blobs=e.target.checked;bkSave()};
+$('#bkNow').onclick=()=>bkRun(true);
+async function bkRestore(text){let j;try{j=JSON.parse(text)}catch{throw{code:'format'}}if(!j||j.app!=='birdy'||!j.data)throw{code:'format'};
+  const map={};if(j.blobs){for(const [id,du] of Object.entries(j.blobs)){if(!okId(id)||typeof du!=='string')continue;try{const b=await (await fetch(du)).blob();
+        if(S.local){await S.putBlob(id,b);map[id]=id}else if(as){const r=await as.upload(b,{type:b.type||'application/octet-stream'});map[id]=r.id}}catch{}}}
+  let raw=JSON.stringify(j.data);for(const [a,b] of Object.entries(map))if(a!==b)raw=raw.split('"'+a+'"').join('"'+b+'"');const data=JSON.parse(raw);
+  const cols=['birds','entries','flugtage','reviere','sichtungen','medis','gaben','dokumente','settings'];let n=0;
+  for(const c of cols){for(const it of (Array.isArray(data[c])?data[c]:[])){if(!it||!it.id)continue;const {id,...o}=it;if(c==='settings'&&id!=='main')continue;await S.set(c,String(id),o);n++}}
+  return n}
+$('#bkRes').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!confirm('Sicherung wiederherstellen? Einträge mit gleicher Kennung werden überschrieben, alles andere bleibt erhalten.'))return;
+  try{const n=await bkRestore(await f.text());toast(`${n} Datensätze wiederhergestellt`)}catch(err){toast(err&&err.code==='format'?'Das ist keine Birdy-Sicherung (.json)':'Wiederherstellen fehlgeschlagen')}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&bkStarted)bkCheck()});
+
 /* ---------- App (Android): Zurück-Taste, Version, Updates ---------- */
 async function latest(){ // erst die öffentliche Web-App-Seite, sonst GitHub-Releases (nur bei öffentlichem Repo lesbar)
   try{const r=await fetch(PAGES+'version.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(+j.build>0)return{build:+j.build,name:String(j.version||''),apk:PAGES+'birdy.apk'}}}catch{}
@@ -1372,8 +1433,8 @@ function startStore(){
   S.sub('sichtungen',d=>{sights=d.filter(x=>x&&typeof x.ts==='string');wildUI();renderFc()});
   S.sub('birds',d=>{birds=d.sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render();scheduleRem();if(pendingNote){const p=pendingNote;pendingNote=null;setTimeout(()=>handleNote(p.ex,p.done),300)}
     if(location.hash==='#medi'&&birds.some(isPat)){try{history.replaceState(null,'',location.pathname)}catch{}const p=birds.find(isPat);sel=p.id;render();setSec('medi')}});
-  S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert · zur Sicherung regelmäßig als CSV exportieren`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
-  render();wxInfo()}
+  S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;if(!bkStarted){bkStarted=true;setTimeout(bkCheck,4000)}stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert${bk.freq?'':' · Tipp: automatische Sicherung oben einschalten'}`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
+  render();wxInfo();bkUI()}
 resetForm();render();
 (async()=>{
   if(INCLAUDE){const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);

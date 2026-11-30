@@ -44,6 +44,7 @@ jobs:
           for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED; do
             grep -q "android.permission.$P" "$M" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
           done
+          grep -q "WRITE_EXTERNAL_STORAGE" "$M" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n</manifest>#' "$M"
           grep "uses-permission" "$M"
           npx cap sync android
 
