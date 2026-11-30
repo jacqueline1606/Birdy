@@ -726,3 +726,4 @@ PHRASE.update({"gegeben": "given", "von": "of", "bis offen": "until open", "Zeit
  "Röntgen": "X-ray", "Arztbrief": "Vet letter", "Befund": "Findings", "Labor": "lab"})
 PHRASE.update({"Steinkauz": "Little owl", "Waldkauz": "Tawny owl", "Waldohreule": "Long-eared owl"})
 PHRASE.update({"Rotmilan": "Red kite", "Schwarzmilan": "Black kite", "Rohrweihe": "Marsh harrier", "Kornweihe": "Hen harrier"})
+EXACT.update({"Flug eintragen": "Log flight", "Wildsichtung melden": "Report quarry sighting", "Bitte zuerst Heimatort oder ein Revier festlegen (Zahnrad)": "Please set your home or a hunting ground first (gear icon)"})
