@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Birdy">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{const l=JSON.parse(localStorage.getItem('birdy.look')||'{}');if(l.scheme&&l.scheme!=='leder')document.documentElement.dataset.scheme=l.scheme;if(l.mode==='light'||l.mode==='dark')document.documentElement.dataset.theme=l.mode}catch(e){}</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,30 +20,37 @@
    PICTURE: Vogelporträt + großer Gewichtsverlauf mit Kammer- und Fluggewicht-Linie, Futterbalken
    COLOUR and TYPE: Umbra-Leder #2e2219, Weiß, Wachshaut-Gelb #f2b632 als Akzent; Bitter + Inter
    LAYOUT: Kopfband mit Vogel-Reitern, Porträt + Kennzahlen, Diagramm, Formular, Verlauf; ab 960px zwei Spalten */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15110e);--ink:light-dark(#1d1712,#efe9e2);--mut:light-dark(#6b6159,#a89e94);--line:light-dark(#e7e1da,#2e2721);--card:light-dark(#faf8f5,#1d1814);--um:#2e2219;--ac:#f2b632;--acI:#2e2219;--blu:light-dark(#3d5566,#9db4c6);--kam:light-dark(#8a6a4f,#c9a787);--warn:light-dark(#b4421f,#ff8a65)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110e);--ink:light-dark(#1d1712,#efe9e2);--mut:light-dark(#6b6159,#a89e94);--line:light-dark(#e7e1da,#2e2721);--card:light-dark(#faf8f5,#1d1814);--um:#2e2219;--ac:#f2b632;--acI:#2e2219;--sel:var(--um);--hdrInk:#f6efe6;--hdrMut:#d9cfc3;--hdrAv:#5a4636;--hdrLine:#6b5646;--blu:light-dark(#3d5566,#9db4c6);--kam:light-dark(#8a6a4f,#c9a787);--warn:light-dark(#b4421f,#ff8a65)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Farbschemen (Einstellungen → Darstellung) */
+:root[data-scheme=wald]{--um:#1e3a2f;--ac:#e0b65a;--acI:#1e3a2f;--hdrMut:#c9d8cf;--hdrAv:#2f5546;--hdrLine:#3f6a58}
+:root[data-scheme=himmel]{--um:#1c3550;--ac:#f39a4b;--acI:#1c3550;--hdrMut:#c8d6e6;--hdrAv:#2c4b6d;--hdrLine:#3d5f84}
+:root[data-scheme=heide]{--um:#3a2342;--ac:#e9b949;--acI:#3a2342;--hdrMut:#dccbe0;--hdrAv:#553560;--hdrLine:#6c4a78}
+:root[data-scheme=schiefer]{--um:#2b2f33;--ac:#6fc2b0;--acI:#14201d;--hdrMut:#cfd4d8;--hdrAv:#464c52;--hdrLine:#5a6168}
+:root[data-scheme=papier]{--um:light-dark(#efe8dd,#2a2520);--sel:light-dark(#2e2219,#e9dccb);--ac:light-dark(#2e6b8a,#8fc6e0);--acI:light-dark(#fff,#10202a);--hdrInk:light-dark(#2e2219,#f1e9de);--hdrMut:light-dark(#6b6159,#b8ab9b);--hdrAv:light-dark(#d9cfc2,#4a4038);--hdrLine:light-dark(#c9bdad,#5a4e44)}
+:root[data-scheme=papier] .chip[aria-pressed=true],:root[data-scheme=papier] .tag.act,:root[data-scheme=papier] #toast,:root[data-scheme=papier] .stat-badge{color:light-dark(#fff,#1d1712)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Bitter,Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
-header{background:var(--um);color:#f6efe6;padding:max(18px,calc(env(safe-area-inset-top) + 10px)) max(4vw,16px) 0}
+header{background:var(--um);color:var(--hdrInk);padding:max(18px,calc(env(safe-area-inset-top) + 10px)) max(4vw,16px) 0}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
-.tab{flex:none;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#d9cfc3;padding:8px 14px 10px;border-radius:10px 10px 0 0;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px;text-align:left}
+.tab{flex:none;display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--hdrMut);padding:8px 14px 10px;border-radius:10px 10px 0 0;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px;text-align:left}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab small{display:block;font-weight:400;font-size:12px;opacity:.75}
-.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#5a4636;display:grid;place-items:center;font:700 14px Bitter,serif;color:#f6efe6}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--hdrAv);display:grid;place-items:center;font:700 14px Bitter,serif;color:var(--hdrInk)}
 button{font:inherit;color:inherit}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
 .btn.pri{background:var(--ac);color:var(--acI);border-color:var(--ac)}
-.btn.ghost{background:transparent;border-color:#6b5646;color:#f6efe6}
+.btn.ghost{background:transparent;border-color:var(--hdrLine);color:var(--hdrInk)}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.lnk:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 main{display:grid;gap:22px;padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 .secv{display:grid;gap:24px;align-items:start}
 @media(min-width:960px){#sec-gewicht{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#formBox{position:sticky;top:72px;grid-column:2;grid-row:1/span 3;max-height:calc(100vh - 88px);overflow:auto}#sec-jagd{grid-template-columns:minmax(0,1fr)}}
-.gear{border:0;background:transparent;color:#f6efe6;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;cursor:pointer}.gear:hover{background:#ffffff14}.gear:focus-visible{outline:3px solid var(--ac)}
+.gear{border:0;background:transparent;color:var(--hdrInk);width:48px;height:48px;border-radius:12px;display:grid;place-items:center;cursor:pointer}.gear:hover{background:#ffffff14}.gear:focus-visible{outline:3px solid var(--ac)}
 .secnav{position:sticky;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(4vw,16px);overflow-x:auto;scrollbar-width:none}
 .secnav button{flex:1 0 auto;border:0;background:none;min-height:50px;padding:0 14px;font:600 15px Inter,sans-serif;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .secnav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
@@ -56,6 +64,17 @@ main{display:grid;gap:22px;padding:20px max(4vw,16px) 48px;max-width:1240px;marg
 .mplot{position:relative;margin:10px 0 4px}.mrow{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;height:30px}.mrow>span{font-size:13px;color:var(--mut)}
 .mtrack{position:relative;height:22px;border-bottom:1px dashed var(--line)}.mtrack i{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;margin-left:-6px}
 .mband{position:absolute;top:0;bottom:0;background:light-dark(#2f7d4f22,#7fd19f22);border-radius:4px}.mnow{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ac)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:6px;vertical-align:-4px;border:2px solid var(--line)}
+.pcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;font-size:14px;margin:8px 0}.pcard dt{color:var(--mut);font-size:12px}.pcard dd{margin:0 0 4px;font-weight:600}
+@media(max-width:600px){.pcard{grid-template-columns:minmax(0,1fr)}}
+.stat-badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sel);color:#fff}
+.chk{display:grid;grid-template-columns:44px 64px minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk input{width:26px;height:26px;accent-color:#2f7d4f}.chk.done span{color:var(--mut);text-decoration:line-through}.chk small{display:block;color:var(--mut);font-size:12px;text-decoration:none}
+.daynav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);display:grid;gap:4px;font-size:13px}.doc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#000}
+.doc .pdf{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;background:light-dark(#f1ece6,#2a231d);font:700 22px Bitter,serif;color:var(--warn);cursor:pointer}
+.strip i.pain0{background:#2f7d4f}.strip i.pain1{background:#9a9b1f}.strip i.pain2{background:#c99200}.strip i.pain3{background:#c62828}
 .maxis{display:flex;justify-content:space-between;margin-left:70px;font-size:11px;color:var(--mut)}
 @media(max-width:600px){.tbl.stack thead{display:none}.tbl.stack tr{display:grid;padding:6px 0;border-bottom:1px solid var(--line)}.tbl.stack td{border:0;padding:2px 0;display:flow-root}.tbl.stack td::before{content:attr(data-l);float:left;width:8.5em;color:var(--mut);font-size:12px}.tbl.stack td.n{text-align:left}}
 .bird{display:flex;gap:16px;align-items:center;margin-bottom:12px}
@@ -79,7 +98,7 @@ textarea{min-height:80px;resize:vertical}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--um);color:#fff;border-color:var(--um)}
+.chip[aria-pressed=true]{background:var(--sel);color:#fff;border-color:var(--sel)}
 :root[data-theme=dark] .chip[aria-pressed=true]{background:var(--ac);color:var(--acI)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--ac);color:var(--acI)}}
 .chip.neg[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
@@ -94,7 +113,7 @@ button.x:not(.chip){border:0;background:none;cursor:pointer;color:var(--mut);fon
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .th{position:relative;width:76px;height:76px}
 .th img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:zoom-in;background:var(--card)}
-.th button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--um);color:#fff;cursor:pointer;font-size:16px;line-height:1}
+.th button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--sel);color:#fff;cursor:pointer;font-size:16px;line-height:1}
 .file{display:inline-flex;align-items:center;gap:8px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 .list h2{font-size:22px;margin:4px 0 12px}
@@ -104,7 +123,7 @@ button.x:not(.chip){border:0;background:none;cursor:pointer;color:var(--mut);fon
 .meta{font-size:14px;color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
-.tag.act{background:var(--um);color:#fff;border-color:var(--um)}
+.tag.act{background:var(--sel);color:#fff;border-color:var(--sel)}
 .tag.neg{border-color:var(--warn);color:var(--warn)}
 .cm{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .eimg{display:flex;gap:6px;flex-wrap:wrap}
@@ -115,7 +134,7 @@ dialog::backdrop{background:#000a}
 #lb{padding:0;max-width:min(96vw,1100px);width:auto;background:transparent}
 #lb img{display:block;max-width:96vw;max-height:88vh;border-radius:12px}
 .note{font-size:13px;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--um);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sel);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
 #fcBox{grid-column:1/-1}
 .fch{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}
@@ -180,7 +199,7 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
   </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Vögel"></nav>
 </header>
-<nav class="secnav" id="secTabs" role="tablist" aria-label="Bereiche"><button type="button" role="tab" data-sec="jagd">Jagd</button><button type="button" role="tab" data-sec="gewicht">Gewicht &amp; Atzung</button><button type="button" role="tab" data-sec="motiv">Motivation</button></nav>
+<nav class="secnav" id="secTabs" role="tablist" aria-label="Bereiche"></nav>
 
 <main>
   <p class="hint" id="upd" hidden></p>
@@ -222,18 +241,24 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
         <div><label class="l" for="fTs">Datum &amp; Uhrzeit</label><input id="fTs" type="datetime-local" required></div>
         <div><label class="l" for="fW">Gewicht (g)</label><input id="fW" type="number" inputmode="decimal" step="0.5" min="0" placeholder="z. B. 712"></div>
       </div>
-      <label class="l" for="fRev">Revier</label><select id="fRev"><option value="">– kein Revier –</option></select>
+      <div id="fgRev"><label class="l" for="fRev">Revier</label><select id="fRev"><option value="">– kein Revier –</option></select></div>
+      <div id="fgPat" hidden>
+        <span class="lg">Schmerzhaftigkeit</span><div class="chips" id="c-pain"></div>
+        <span class="lg">Fortschritt seit dem letzten Check</span><div class="chips" id="c-prog"></div>
+        <span class="lg">Benehmen / Befinden (mehrere möglich)</span><div class="chips" id="c-cond"></div>
+        <label class="l" for="fFind">Befund / Behandlung heute</label><input id="fFind" maxlength="300" placeholder="z. B. Verband gewechselt, Wunde sauber">
+      </div>
       <span class="lg">Gewogen</span><div class="chips" id="c-wtime"></div>
 
-      <span class="lg">Was hat der Vogel heute gemacht? (mehrere möglich)</span><div class="chips" id="c-acts"></div>
+      <div id="fgActs"><span class="lg">Was hat der Vogel heute gemacht? (mehrere möglich)</span><div class="chips" id="c-acts"></div></div>
 
       <span class="lg">Atzung</span>
       <div id="foods"></div>
       <button type="button" class="lnk" id="addFood">+ weitere Atzung</button>
 
-      <span class="lg">Wie ist der Vogel drauf? (mehrere möglich)</span><div class="chips" id="c-mood"></div>
+      <div id="fgMood"><span class="lg">Wie ist der Vogel drauf? (mehrere möglich)</span><div class="chips" id="c-mood"></div></div>
 
-      <span class="lg">Wetter</span>
+      <div id="fgWx"><span class="lg">Wetter</span>
       <div class="wxbar">
         <button type="button" class="btn" id="wxBtn">Aktuelles Wetter abrufen</button>
         <button type="button" class="lnk" id="copyW">vom letzten Eintrag</button>
@@ -247,7 +272,7 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
       <label class="l" for="fT">Temperatur (°C)</label><input id="fT" type="number" inputmode="decimal" step="0.5" placeholder="z. B. 3">
       <span class="lg">Wind</span><div class="chips" id="c-wind"></div>
       <span class="lg">Niederschlag</span><div class="chips" id="c-prec"></div>
-      <span class="lg">Himmel</span><div class="chips" id="c-sky"></div>
+      <span class="lg">Himmel</span><div class="chips" id="c-sky"></div></div>
 
       <span class="lg">Fotos</span>
       <label class="btn file" id="ePhotoL"><input id="ePhoto" type="file" accept="image/*" multiple>Foto hinzufügen</label>
@@ -266,6 +291,9 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
     <div id="list"></div>
   </section>
   </div>
+  <div class="secv" id="sec-genesung" role="tabpanel" hidden><section class="card" id="genBox"></section></div>
+  <div class="secv" id="sec-medi" role="tabpanel" hidden><section class="card" id="mediBox"></section></div>
+  <div class="secv" id="sec-akte" role="tabpanel" hidden><section class="card" id="akteBox"></section></div>
   <div class="secv" id="sec-motiv" role="tabpanel" hidden>
   <section class="card" id="motivBox"></section>
   </div>
@@ -283,6 +311,15 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
   <h3>Heimatort (Voliere)</h3><p class="note" id="sHome"></p>
   <div class="row" style="grid-template-columns:minmax(0,1fr) auto"><input id="sHomeQ" placeholder="Ort oder PLZ" aria-label="Heimatort suchen"><button type="button" class="btn" id="sHomeGo">Suchen</button></div>
   <div class="places" id="sHomePlaces"></div>
+  <h3>Darstellung</h3>
+  <span class="lg" style="margin-top:0">Farbschema</span><div class="chips" id="lookScheme"></div>
+  <span class="lg">Hell oder dunkel</span><div class="chips" id="lookMode"></div>
+  <h3>Auffangstation (für den PDF-Bericht)</h3>
+  <label class="l" for="stName">Name der Station</label><input id="stName" maxlength="120">
+  <label class="l" for="stAddr">Anschrift</label><input id="stAddr" maxlength="200">
+  <div class="row"><div><label class="l" for="stTel">Telefon / E-Mail</label><input id="stTel" maxlength="120"></div><div><label class="l" for="stReg">Genehmigung / Az.</label><input id="stReg" maxlength="80"></div></div>
+  <label class="l" for="stWho">Verantwortliche Person</label><input id="stWho" maxlength="120">
+  <button type="button" class="btn" id="stSave" style="margin-top:10px">Station speichern</button>
   <h3>Daten</h3>
   <div class="fr"><button class="btn" id="bExport" type="button">CSV exportieren</button>
   <label class="btn file" id="impL"><input id="imp" type="file" accept=".csv,text/csv,text/plain">CSV importieren</label>
@@ -305,15 +342,26 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
       <div class="portrait ph" id="bImgPh" aria-hidden="true">?</div>
       <div><label class="btn file" id="bPhotoL"><input id="bPhoto" type="file" accept="image/*">Foto wählen</label><br><button type="button" class="lnk" id="bPhotoRm" hidden>Foto entfernen</button></div>
     </div>
+    <span class="lg">Was für ein Vogel?</span><div class="chips" id="bKind"><button type="button" class="chip" data-kind="">Beizvogel</button><button type="button" class="chip" data-kind="patient">Pflegevogel (Auffangstation)</button></div>
     <label class="l" for="bName">Name</label><input id="bName" required maxlength="40" placeholder="z. B. Luna">
     <label class="l" for="bSp">Art</label><input id="bSp" list="species" maxlength="60" placeholder="z. B. Wüstenbussard">
     <datalist id="species"><option>Wüstenbussard</option><option>Wanderfalke</option><option>Sakerfalke</option><option>Lannerfalke</option><option>Gerfalke</option><option>Habicht</option><option>Sperber</option><option>Rotschwanzbussard</option><option>Mäusebussard</option><option>Steinadler</option><option>Uhu</option><option>Schleiereule</option><option>Turmfalke</option></datalist>
-    <div class="row">
+    <div id="bPat" hidden>
+      <div class="row"><div><label class="l" for="pIn">Aufnahme am</label><input id="pIn" type="date"></div><div><label class="l" for="pRing">Ring / Kennung</label><input id="pRing" maxlength="40"></div></div>
+      <label class="l" for="pWhere">Fundort</label><input id="pWhere" maxlength="120" placeholder="z. B. B85 bei Kronach, Straßenrand">
+      <label class="l" for="pFind">Fundumstände / Zustand bei Aufnahme</label><textarea id="pFind" maxlength="1000" placeholder="z. B. Anflugtrauma, flugunfähig, linker Flügel hängt"></textarea>
+      <label class="l" for="pDiag">Diagnose</label><input id="pDiag" maxlength="200" placeholder="z. B. Fraktur Ulna links">
+      <label class="l" for="pVet">Tierarzt / Praxis</label><input id="pVet" maxlength="160">
+      <div class="row"><div><label class="l" for="pStat">Status</label><select id="pStat"><option>in Behandlung</option><option>in Rehabilitation</option><option>auswilderungsfähig</option><option>ausgewildert</option><option>dauerhaft in Pflege</option><option>abgegeben</option><option>verstorben / eingeschläfert</option></select></div>
+        <div><label class="l" for="pOut">Entlassen am</label><input id="pOut" type="date"></div></div>
+      <label class="l" for="pAge">Alter / Geschlecht geschätzt</label><input id="pAge" maxlength="80" placeholder="z. B. diesjährig, vermutlich Weib">
+    </div>
+    <div class="row" id="bHuntW">
       <div><label class="l" for="bKg">Kammergewicht / Mausergewicht (g)</label><input id="bKg" type="number" inputmode="decimal" step="1" min="0" placeholder="z. B. 820"></div>
       <div><label class="l" for="bTg">Fluggewicht (g)</label><input id="bTg" type="number" inputmode="decimal" step="1" min="0" placeholder="z. B. 720"></div>
     </div>
     <p class="note" id="bPct"></p>
-    <label class="l" for="bStyle">Jagdstil</label><select id="bStyle"><option value="">automatisch nach Art</option><option value="ansitz">Ansitz/bodennah (Habichtartige)</option><option value="anwarten">Anwarten/hoch steigend (Falken)</option></select>
+    <div id="bHuntS"><label class="l" for="bStyle">Jagdstil</label><select id="bStyle"><option value="">automatisch nach Art</option><option value="ansitz">Ansitz/bodennah (Habichtartige)</option><option value="anwarten">Anwarten/hoch steigend (Falken)</option></select></div>
     <label class="l" for="bSex">Geschlecht</label><select id="bSex"><option value="">–</option><option>Terzel / ♂</option><option>Weib / ♀</option></select>
     <div class="acts">
       <button class="btn pri" type="submit" value="ok" id="bSave">Speichern</button>
@@ -351,6 +399,18 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
     <div class="acts"><button class="btn pri" type="submit">Speichern</button><button class="btn" type="button" id="fbCancel">Abbrechen</button><button class="btn" type="button" id="fbDel" hidden style="color:var(--warn)">Bewertung löschen</button></div>
   </form>
 </dialog>
+<dialog id="mdlg">
+  <form id="mf" method="dialog">
+    <h2 id="mTitle" style="font-size:22px">Medikament</h2>
+    <label class="l" for="mName">Medikament</label><input id="mName" maxlength="80" placeholder="z. B. Meloxicam">
+    <div class="row"><div><label class="l" for="mDose">Dosis</label><input id="mDose" maxlength="60" placeholder="z. B. 0,1 ml"></div>
+      <div><label class="l" for="mRoute">Gabe</label><select id="mRoute"><option>oral</option><option>s.c.</option><option>i.m.</option><option>i.v.</option><option>lokal / Salbe</option><option>Augentropfen</option><option>Inhalation</option><option>über Atzung</option><option>sonstiges</option></select></div></div>
+    <label class="l" for="mTimes">Uhrzeiten (durch Komma getrennt)</label><input id="mTimes" maxlength="80" placeholder="z. B. 08:00, 20:00">
+    <div class="row"><div><label class="l" for="mFrom">Ab</label><input id="mFrom" type="date"></div><div><label class="l" for="mTo">Bis (leer = offen)</label><input id="mTo" type="date"></div></div>
+    <label class="l" for="mNote">Hinweis</label><input id="mNote" maxlength="200" placeholder="z. B. verordnet von Dr. …, mit Atzung geben">
+    <div class="acts"><button class="btn pri" type="submit">Speichern</button><button class="btn" type="button" id="mCancel">Abbrechen</button><button class="btn" type="button" id="mDel" hidden style="color:var(--warn)">Löschen</button></div>
+  </form>
+</dialog>
 <dialog id="lb" aria-label="Foto"><img id="lbImg" alt=""></dialog>
 <div id="toast" role="status"></div>
 
@@ -373,7 +433,10 @@ const G={
   mood:{multi:1,l:['gut gelaunt','ruhig','aufmerksam','jagdfreudig','zögert bei der Jagd','grummelig','aggressiv','nervös','träge','bettelt / schreit','atzt schlecht'],neg:['zögert bei der Jagd','grummelig','aggressiv','nervös','träge','atzt schlecht']},
   wind:{l:['windstill','leicht','mäßig','stark','stürmisch']},
   prec:{l:['trocken','Nebel','Niesel','Regen','Schnee','Frost/Glätte']},
-  sky:{l:['sonnig','heiter','bewölkt','bedeckt']}
+  sky:{l:['sonnig','heiter','bewölkt','bedeckt']},
+  pain:{l:['keine','leicht','mittel','stark']},
+  prog:{l:['schlechter','unverändert','besser','deutlich besser']},
+  cond:{multi:1,l:['aufmerksam','ruhig','apathisch','unruhig','ängstlich','aggressiv','atzt selbstständig','verweigert Atzung','Zwangsatzung','kotet normal','Kot auffällig','belastet Bein','hält Flügel normal','putzt sich','fliegt kurze Strecken'],neg:['apathisch','unruhig','ängstlich','aggressiv','verweigert Atzung','Zwangsatzung','Kot auffällig']}
 };
 let S=null,dl=null,as=null,mcp=null,birds=[],entries=[],sel=null,editId=null,bEdit=null,delArm=false,cfg={},bPhoto=null,places=[],st;
 const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
@@ -396,8 +459,8 @@ function claudeStore(db,fail){return{local:false,
   sub(n,cb){db.collection(n).onSnapshot(s=>cb(s.docs.map(x=>({...x.data(),id:x.id})),!s.metadata.fromCache),n==='settings'?()=>{}:fail)},
   set:(n,id,o)=>db.collection(n).doc(id).set(o),del:(n,id)=>db.collection(n).doc(id).delete()}}
 async function localStore(){let d=null;
-  try{d=await new Promise((res,rej)=>{const r=indexedDB.open('birdy',3);r.onupgradeneeded=()=>{for(const n of ['birds','entries','settings','photos','flugtage','reviere','sichtungen'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{d=null}
-  const mem={birds:new Map(),entries:new Map(),settings:new Map(),photos:new Map(),flugtage:new Map(),reviere:new Map(),sichtungen:new Map()},L={};
+  try{d=await new Promise((res,rej)=>{const r=indexedDB.open('birdy',4);r.onupgradeneeded=()=>{for(const n of ['birds','entries','settings','photos','flugtage','reviere','sichtungen','medis','gaben','dokumente'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{d=null}
+  const mem={birds:new Map(),entries:new Map(),settings:new Map(),photos:new Map(),flugtage:new Map(),reviere:new Map(),sichtungen:new Map(),medis:new Map(),gaben:new Map(),dokumente:new Map()},L={};
   const tx=(n,mode,fn)=>new Promise((res,rej)=>{const t=d.transaction(n,mode);const q=fn(t.objectStore(n));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
   const all=n=>d?new Promise((res,rej)=>{const t=d.transaction(n);const s=t.objectStore(n);const k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>res(v.result.map((x,i)=>({...x,id:k.result[i]})));t.onerror=()=>rej(t.error)}):Promise.resolve([...mem[n]].map(([id,x])=>({...x,id})));
   const emit=async n=>{if(L[n])L[n](await all(n),true)};
@@ -442,12 +505,12 @@ $('#eThumbs').addEventListener('click',e=>{const b=e.target.closest('[data-prm]'
 $('#ePhoto').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';for(const f of files){try{const id=await upload(f);st.photos.push(id);st.newPhotos.push(id);thumbs()}catch(err){upErr(err)}}});
 
 /* ---------- Formular ---------- */
-const blank=()=>({wtime:'',acts:new Set(),mood:new Set(),wind:'',prec:'',sky:'',food:[{type:'Küken',g:'',n:''}],photos:[],newPhotos:[],orig:[],wx:{}});
+const blank=()=>({pain:'',prog:'',cond:new Set(),wtime:'',acts:new Set(),mood:new Set(),wind:'',prec:'',sky:'',food:[{type:'Küken',g:'',n:''}],photos:[],newPhotos:[],orig:[],wx:{}});
 const wxMode=()=>mcp?'aw':(!INCLAUDE?'om':null);
 function wxInfo(){const w=st.wx,m=wxMode();$('#wxBtn').hidden=!m;$('#placeChg').hidden=!m||!cfg.place;
   $('#wxInfo').textContent=(w.src==='AccuWeather'||w.src==='Open-Meteo')?`${w.src} · ${w.place||''} · ${w.at||''}${w.text?' · '+w.text:''}${w.feel!=null?' · gefühlt '+fmt(w.feel,1)+' °C':''}${w.hum!=null?' · Luftfeuchte '+fmt(w.hum)+' %':''}${w.alert?' · ⚠ '+w.alert:''}`:(cfg.place&&m?`Ort: ${cfg.place}`:m?'':'Automatischer Wetterabruf ist in dieser Ansicht nicht verfügbar – bitte selbst eintragen.')}
-function resetForm(){editId=null;st=blank();$('#fTs').value=nowLocal();$('#fW').value='';$('#fT').value='';$('#fC').value='';$('#fTitle').textContent='Neuer Eintrag';$('#fSave').textContent='Eintrag speichern';$('#fCancel').hidden=true;chips();foods();thumbs();wxInfo()}
-function loadForm(e){resetForm();editId=e.id;st.wtime=e.wtime||'';st.acts=new Set(actsOf(e));st.mood=new Set(moodOf(e));st.wind=e.wind||'';st.prec=e.prec||'';st.sky=e.sky||'';
+function resetForm(){editId=null;st=blank();$('#fFind').value='';$('#fTs').value=nowLocal();$('#fW').value='';$('#fT').value='';$('#fC').value='';$('#fTitle').textContent='Neuer Eintrag';$('#fSave').textContent='Eintrag speichern';$('#fCancel').hidden=true;chips();foods();thumbs();wxInfo()}
+function loadForm(e){resetForm();editId=e.id;st.pain=e.pain!=null&&e.pain!==''?G.pain.l[e.pain]||'':'';st.prog=e.prog||'';st.cond=new Set(e.cond||[]);$('#fFind').value=e.find||'';st.wtime=e.wtime||'';st.acts=new Set(actsOf(e));st.mood=new Set(moodOf(e));st.wind=e.wind||'';st.prec=e.prec||'';st.sky=e.sky||'';
   st.food=(e.food&&e.food.length?e.food:[{type:'Küken',g:'',n:''}]).map(f=>({type:f.type,g:f.g??'',n:f.n??''}));st.photos=(e.photos||[]).filter(okId);st.orig=[...st.photos];
   $('#fRev').value=reviere.some(r=>r.id===e.revier)?e.revier:'';
   st.wx={src:e.wxSrc||'',place:e.place||'',at:e.wxAt||'',text:e.wxText||'',feel:e.feel??null,hum:e.hum??null,alert:e.alert||''};
@@ -459,9 +522,9 @@ $('#copyW').onclick=()=>{const last=[...entries].sort((a,b)=>a.ts<b.ts?1:-1).fin
 
 $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sel){toast('Bitte zuerst einen Vogel anlegen');return}if(!S){toast('Speicher wird noch geladen …');return}
   const food=st.food.filter(f=>num(f.g)!=null||num(f.n)!=null).map(f=>({type:f.type,g:num(f.g),n:num(f.n)}));
-  const w=st.wx;const o={revier:$('#fRev').value||'',birdId:sel,ts:$('#fTs').value||nowLocal(),weight:num($('#fW').value),wtime:st.wtime,acts:[...st.acts],food,mood:[...st.mood],temp:num($('#fT').value),wind:st.wind,prec:st.prec,sky:st.sky,
+  const w=st.wx,pat=isPat(curBird());const o={pain:st.pain?G.pain.l.indexOf(st.pain):null,prog:st.prog||'',cond:[...st.cond],find:$('#fFind').value.trim().slice(0,300),revier:pat?'':($('#fRev').value||''),birdId:sel,ts:$('#fTs').value||nowLocal(),weight:num($('#fW').value),wtime:st.wtime,acts:[...st.acts],food,mood:[...st.mood],temp:num($('#fT').value),wind:st.wind,prec:st.prec,sky:st.sky,
     wxSrc:w.src||'',place:w.place||'',wxAt:w.at||'',wxText:w.text||'',feel:w.feel??null,hum:w.hum??null,alert:w.alert||'',photos:st.photos.filter(okId),comment:$('#fC').value.trim().slice(0,4000),updated:new Date().toISOString()};
-  if(o.weight==null&&!food.length&&!o.comment&&!o.mood.length&&!o.acts.length&&!o.photos.length){toast('Bitte mindestens Gewicht, Atzung, Aktivität, Stimmung oder Kommentar angeben');return}
+  if(o.weight==null&&!food.length&&!o.comment&&!o.mood.length&&!o.acts.length&&!o.photos.length&&o.pain==null&&!o.prog&&!o.cond.length&&!o.find){toast('Bitte mindestens Gewicht, Atzung, Befinden oder Kommentar angeben');return}
   const id=editId||rid('e');const removed=st.orig.filter(x=>!o.photos.includes(x));
   $('#fSave').disabled=true;
   try{await S.set('entries',id,o);dropAssets(removed);toast(editId?'Geändert':'Gespeichert');resetForm()}
@@ -506,7 +569,10 @@ $('#wxBtn').onclick=wxFetch;
 /* ---------- Vögel ---------- */
 async function bPrev(){const has=okId(bPhoto);$('#bImg').hidden=!has;$('#bImgPh').hidden=has;if(has)$('#bImg').src=await srcOf(bPhoto);$('#bPhotoRm').hidden=!has;$('#bPhotoL').hidden=!canPhoto();
   const k=num($('#bKg').value),f=num($('#bTg').value);$('#bPct').textContent=k&&f?`Fluggewicht liegt ${fmt(Math.abs((f-k)/k*100),1)} % ${f<k?'unter':'über'} dem Kammergewicht (${sg(f-k,0)} g).`:'Kammergewicht = Gewicht in der Mauser/Kammer, Grundlage fürs Gewichtsmanagement.'}
-function openBird(b){bEdit=b||null;delArm=false;bPhoto=b?.photo||null;$('#bTitle').textContent=b?'Vogel bearbeiten':'Vogel anlegen';$('#bName').value=b?.name||'';$('#bSp').value=b?.species||'';$('#bKg').value=b?.kammer??'';$('#bTg').value=b?.target??'';$('#bSex').value=b?.sex||'';$('#bStyle').value=b?.style||'';$('#bDel').hidden=!b;$('#bDel').textContent='Vogel löschen';$('#bDelNote').hidden=true;$('#bImgPh').textContent=(b?.name||'?')[0].toUpperCase();bPrev();$('#dlg').showModal()}
+let bKind='';
+function kindUI(){document.querySelectorAll('#bKind [data-kind]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.kind===bKind)));const p=bKind==='patient';$('#bPat').hidden=!p;$('#bHuntW').hidden=p;$('#bHuntS').hidden=p;$('#bPct').hidden=p}
+$('#bKind').addEventListener('click',e=>{const c=e.target.closest('[data-kind]');if(c){bKind=c.dataset.kind;if(bKind==='patient'&&!$('#pIn').value)$('#pIn').value=todayStr();kindUI()}});
+function openBird(b){bEdit=b||null;bKind=b?.kind||'';const P=b?.pat||{};$('#pIn').value=P.in||'';$('#pRing').value=P.ring||'';$('#pWhere').value=P.where||'';$('#pFind').value=P.find||'';$('#pDiag').value=P.diag||'';$('#pVet').value=P.vet||'';$('#pStat').value=P.stat||'in Behandlung';$('#pOut').value=P.out||'';$('#pAge').value=P.age||'';delArm=false;bPhoto=b?.photo||null;$('#bTitle').textContent=b?'Vogel bearbeiten':'Vogel anlegen';$('#bName').value=b?.name||'';$('#bSp').value=b?.species||'';$('#bKg').value=b?.kammer??'';$('#bTg').value=b?.target??'';$('#bSex').value=b?.sex||'';$('#bStyle').value=b?.style||'';kindUI();$('#bDel').hidden=!b;$('#bDel').textContent='Vogel löschen';$('#bDelNote').hidden=true;$('#bImgPh').textContent=(b?.name||'?')[0].toUpperCase();bPrev();$('#dlg').showModal()}
 $('#bKg').addEventListener('input',bPrev);$('#bTg').addEventListener('input',bPrev);
 $('#bPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#bSave').disabled=true;try{bPhoto=await upload(f);bPrev()}catch(err){upErr(err)}$('#bSave').disabled=false});
 $('#bPhotoRm').onclick=()=>{bPhoto=null;bPrev()};
@@ -514,16 +580,16 @@ $('#bImg').onclick=()=>lb(bPhoto);
 $('#bNewBird').onclick=()=>openBird();
 $('#bCancel').onclick=()=>{if(bPhoto&&bPhoto!==bEdit?.photo)dropAssets([bPhoto]);$('#dlg').close()};
 $('#bf').addEventListener('submit',async e=>{e.preventDefault();const name=$('#bName').value.trim();if(!name||!S)return;const id=bEdit?.id||rid('b');
-  const o={name,species:$('#bSp').value.trim(),kammer:num($('#bKg').value),target:num($('#bTg').value),sex:$('#bSex').value,style:$('#bStyle').value,photo:okId(bPhoto)?bPhoto:null,created:bEdit?.created||new Date().toISOString()};
+  const o={name,species:$('#bSp').value.trim(),kammer:num($('#bKg').value),target:num($('#bTg').value),sex:$('#bSex').value,style:$('#bStyle').value,kind:bKind,pat:bKind==='patient'?{in:$('#pIn').value,ring:$('#pRing').value.trim(),where:$('#pWhere').value.trim(),find:$('#pFind').value.trim(),diag:$('#pDiag').value.trim(),vet:$('#pVet').value.trim(),stat:$('#pStat').value,out:$('#pOut').value,age:$('#pAge').value.trim()}:null,photo:okId(bPhoto)?bPhoto:null,created:bEdit?.created||new Date().toISOString()};
   try{await S.set('birds',id,o);if(bEdit?.photo&&bEdit.photo!==o.photo)dropAssets([bEdit.photo]);sel=id;if(!birds.some(b=>b.id===id))pendingSel=id;$('#dlg').close();render()}catch{toast('Speichern fehlgeschlagen')}});
 $('#bDel').onclick=async()=>{if(!delArm){delArm=true;$('#bDelNote').hidden=false;$('#bDel').textContent='Wirklich löschen';return}try{await S.del('birds',bEdit.id);sel=null;$('#dlg').close();render()}catch{toast('Löschen fehlgeschlagen')}};
 
-function tabs(){$('#tabs').innerHTML=birds.map(b=>`<button class="tab" role="tab" data-b="${esc(b.id)}" aria-selected="${b.id===sel}">${okId(b.photo)?pimg(b.photo,'av','',false):`<span class="av">${esc((b.name||'?')[0].toUpperCase())}</span>`}<span>${esc(b.name)}<small>${esc(b.species||'')}</small></span></button>`).join('')}
+function tabs(){$('#tabs').innerHTML=birds.map(b=>`<button class="tab" role="tab" data-b="${esc(b.id)}" aria-selected="${b.id===sel}">${okId(b.photo)?pimg(b.photo,'av','',false):`<span class="av">${esc((b.name||'?')[0].toUpperCase())}</span>`}<span>${esc(b.name)}<small>${esc(b.species||'')}${isPat(b)?' · Pflege':''}</small></span></button>`).join('')}
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;sel=t.dataset.b;render()});
 
 /* ---------- Übersicht ---------- */
 function head(){const b=birds.find(x=>x.id===sel);if(!b){$('#bird').innerHTML='';return}
-  const meta=[b.species,styleOf(b)==='anwarten'?'Anwarten':'Ansitz',b.sex,b.kammer?'Kammergewicht '+fmt(b.kammer)+' g':'',b.target?'Fluggewicht '+fmt(b.target)+' g':''].filter(Boolean).join(' · ');
+  const meta=isPat(b)?[b.species,'Pflegevogel',b.pat?.stat,b.pat?.in?'seit '+dDate(b.pat.in+'T00:00'):'',b.pat?.diag]:[b.species,styleOf(b)==='anwarten'?'Anwarten':'Ansitz',b.sex,b.kammer?'Kammergewicht '+fmt(b.kammer)+' g':'',b.target?'Fluggewicht '+fmt(b.target)+' g':''].filter(Boolean).join(' · ');
   $('#bird').innerHTML=`${okId(b.photo)?pimg(b.photo,'portrait','Foto von '+b.name):`<button type="button" class="portrait ph" id="addPh" title="Foto hinzufügen">${esc((b.name||'?')[0].toUpperCase())}</button>`}
    <div><h2>${esc(b.name)}</h2><p>${esc(meta)}</p><button type="button" class="lnk" id="editB">Vogel bearbeiten${b.kammer?'':' · Kammergewicht eintragen'}</button></div>`}
 $('#bird').addEventListener('click',e=>{if(e.target.closest('#editB,#addPh'))openBird(birds.find(b=>b.id===sel))});
@@ -533,11 +599,11 @@ function stats(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);con
   $('#stats').innerHTML=!b?'<div class="stat"><b>Willkommen</b><span>Lege oben mit „+ Vogel“ deinen ersten Greifvogel an.</span></div>':`
    <div class="stat"><b>${last?fmt(last.weight,1)+' g':'–'}</b><span>aktuell${last?' · '+esc(dDate(last.ts)):''}</span></div>
    <div class="stat"><b class="${d>0?'up':d<0?'down':''}">${d==null?'–':sg(d)+' g'}</b><span>seit letzter Wiegung</span></div>
-   <div class="stat"><b>${k==null?'–':sg(k,0)+' g'}</b><span>zum Kammergewicht${kp!=null?' ('+sg(kp,1)+' %)':''}</span></div>
-   <div class="stat"><b>${t==null?'–':sg(t)+' g'}</b><span>zum Fluggewicht</span></div>
+   ${isPat(b)?(()=>{const f0=ws[0],dd=f0&&last&&f0!==last?last.weight-f0.weight:null;return`<div class="stat"><b class="${dd>0?'up':dd<0?'down':''}">${dd==null?'–':sg(dd)+' g'}</b><span>seit Aufnahme${f0?' ('+fmt(f0.weight,1)+' g)':''}</span></div>`})():`<div class="stat"><b>${k==null?'–':sg(k,0)+' g'}</b><span>zum Kammergewicht${kp!=null?' ('+sg(kp,1)+' %)':''}</span></div>
+   <div class="stat"><b>${t==null?'–':sg(t)+' g'}</b><span>zum Fluggewicht</span></div>`}
    <div class="stat"><b>${fmt(wkF)} g</b><span>Atzung letzte 7 Tage</span></div>`;
   const lw=[...es].reverse().find(e=>e.temp!=null);const tt=lw?(lw.feel??lw.temp):null;const cold=lw&&(tt<=5||(lw.temp<=10&&['stark','stürmisch'].includes(lw.wind))||(lw.temp<=10&&['Regen','Schnee','Niesel'].includes(lw.prec)));
-  $('#cold').hidden=!cold;if(cold)$('#cold').textContent=`Kalt (${fmt(lw.temp,1)} °C${lw.feel!=null?', gefühlt '+fmt(lw.feel,1)+' °C':''}${lw.wind?', Wind '+lw.wind:''}${lw.prec&&lw.prec!=='trocken'?', '+lw.prec:''}): Der Vogel verbraucht mehr Energie zum Warmhalten – Gewicht genau beobachten und Atzung ggf. anpassen.`}
+  $('#cold').hidden=!cold||isPat(b);if(cold)$('#cold').textContent=`Kalt (${fmt(lw.temp,1)} °C${lw.feel!=null?', gefühlt '+fmt(lw.feel,1)+' °C':''}${lw.wind?', Wind '+lw.wind:''}${lw.prec&&lw.prec!=='trocken'?', '+lw.prec:''}): Der Vogel verbraucht mehr Energie zum Warmhalten – Gewicht genau beobachten und Atzung ggf. anpassen.`}
 function draw(){const s=$('#ch');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const b=birds.find(x=>x.id===sel);const es=birdEntries(sel).slice(-45);const ws=es.filter(e=>e.weight!=null);
   $('#figEmpty').hidden=ws.length>0;if(!ws.length){s.innerHTML='';return}
   const nar=W<520,pl=nar?40:52,pr=14,pt=18,pb=nar?26:30,fh=(H-pt-pb)*.2,ch=H-pt-pb-fh-14;
@@ -564,6 +630,9 @@ function list(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);cons
    const wx=[e.temp!=null?fmt(e.temp,1)+' °C':'',e.feel!=null?'gefühlt '+fmt(e.feel,1)+' °C':'',e.wind,e.prec,e.sky].filter(Boolean).join(' · ');
    const fd=(e.food||[]).map(x=>`${x.n?fmt(x.n)+'× ':''}${x.type}${x.g!=null?' '+fmt(x.g)+' g':''}`).join(', ');const ph=(e.photos||[]).filter(okId);
    return `<article class="ent"><div class="eh"><b>${e.weight!=null?fmt(e.weight,1)+' g':'ohne Wiegung'}${d!=null?` <span class="${d>0?'up':d<0?'down':''}" style="font-size:15px">${sg(d)}</span>`:''}${kp!=null?` <span class="meta" style="font:500 13px Inter,sans-serif">${sg(kp,1)} % Kammer</span>`:''}</b><span class="meta">${esc(dDate(e.ts))}, ${esc(e.ts.split('T')[1]||'')}${e.wtime?' · '+esc(e.wtime):''}</span></div>
+   ${e.pain!=null&&e.pain!==''||e.prog?`<div class="meta">${e.pain!=null&&e.pain!==''?'Schmerz: '+esc(G.pain.l[e.pain]):''}${e.prog?(e.pain!=null&&e.pain!==''?' · ':'')+'Fortschritt: '+esc(e.prog):''}</div>`:''}
+   ${(e.cond||[]).length?`<div class="tags">${e.cond.map(m=>`<span class="tag${G.cond.neg.includes(m)?' neg':''}">${esc(m)}</span>`).join('')}</div>`:''}
+   ${e.find?`<div class="meta">Befund: ${esc(e.find)}</div>`:''}
    ${actsOf(e).length?`<div class="tags">${actsOf(e).map(a=>`<span class="tag act">${esc(a)}</span>`).join('')}</div>`:''}
    ${fd?`<div class="meta">Atzung: ${esc(fd)}${f?` (gesamt ${fmt(f)} g)`:''}</div>`:''}
    ${wx?`<div class="meta">${esc(wx)}${e.alert?' · ⚠ '+esc(e.alert):''}</div>`:''}
@@ -577,19 +646,23 @@ $('#list').addEventListener('click',async e=>{const ed=e.target.closest('[data-e
     const id=de.dataset.del;const x=entries.find(y=>y.id===id);try{await S.del('entries',id);dropAssets((x?.photos||[]).filter(okId));toast('Gelöscht')}catch{toast('Löschen fehlgeschlagen')}}});
 
 let pendingSel=null;
-function render(){if(pendingSel&&birds.some(b=>b.id===pendingSel)){sel=pendingSel;pendingSel=null}if(!pendingSel&&(!sel||!birds.some(b=>b.id===sel)))sel=birds[0]?.id||null;tabs();head();stats();draw();list();if(typeof renderFc==='function'&&S)renderFc();if(typeof renderInsights==='function')renderInsights();$('#formBox').style.opacity=sel?1:.55;$('#ePhotoL').hidden=!canPhoto();$('#impL').hidden=!S}
+function render(){if(pendingSel&&birds.some(b=>b.id===pendingSel)){sel=pendingSel;pendingSel=null}if(!pendingSel&&(!sel||!birds.some(b=>b.id===sel)))sel=birds[0]?.id||null;tabs();head();stats();draw();list();if(typeof renderFc==='function'&&S)renderFc();if(typeof renderInsights==='function')renderInsights();if(typeof renderPatient==='function'){setSec(sec);renderPatient()}$('#formBox').style.opacity=sel?1:.55;$('#ePhotoL').hidden=!canPhoto();$('#impL').hidden=!S}
 
 /* ---------- CSV Export ---------- */
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const n=v=>v==null||v===''?'':String(v).replace('.',',');const r1=v=>v==null?null:Math.round(v*10)/10;
-  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Flugtag_Wetter','Flugtag_Motivation','Flugtag_Stimmung','Flugtag_Beute','Atzung_gesamt_g','Atzung_Stueck','Atzung_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Revier','Fotos_Anzahl','Kommentar'];
+  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Flugtag_Wetter','Flugtag_Motivation','Flugtag_Stimmung','Flugtag_Beute','Atzung_gesamt_g','Atzung_Stueck','Atzung_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Revier','Fotos_Anzahl','Schmerz','Fortschritt','Befinden','Befund','Kommentar'];
   const rows=[H.join(';')];const byB={};for(const e of [...entries].sort((a,b)=>a.ts<b.ts?-1:1))(byB[e.birdId]=byB[e.birdId]||[]).push(e);
   for(const id in byB){const b=birds.find(x=>x.id===id)||{name:'(gelöscht)',species:''};let p=null;for(const e of byB[id]){const d=e.weight!=null&&p!=null?r1(e.weight-p):null;if(e.weight!=null)p=e.weight;const [dt,tm]=e.ts.split('T');
     rows.push([q(b.name),q(b.species),q(b.sex),q(dt),q(tm||''),q(e.wtime),n(e.weight),n(d),n(b.kammer),n(e.weight!=null&&b.kammer?r1(e.weight-b.kammer):null),n(r1(e.weight!=null&&b.kammer?e.weight/b.kammer*100:null)),n(b.target),n(e.weight!=null&&b.target?r1(e.weight-b.target):null),
       q(actsOf(e).join(', ')),...(()=>{const f=flights.find(x=>x.id===flightKey(dt,e.revier||''))||flights.find(x=>x.date===dt&&(x.by||{})[e.birdId])||flights.find(x=>x.date===dt)||{},br=(f.by||{})[e.birdId]||{};return[q(RS[f.rating]||''),q(MOT[br.m]||''),q(STI[br.s]||''),q(beuteTxt(br.beute))]})(),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q(moodOf(e).join(', ')),
-      n(e.temp),n(e.feel),n(e.hum),q(e.wind),q(e.prec),q(e.sky),q(e.wxText),q(e.alert),q(e.wxSrc),q(e.place),q((reviere.find(r=>r.id===e.revier)||{}).name||''),n((e.photos||[]).length||null),q((e.comment||'').replace(/\r?\n/g,' '))].join(';'))}}
+      n(e.temp),n(e.feel),n(e.hum),q(e.wind),q(e.prec),q(e.sky),q(e.wxText),q(e.alert),q(e.wxSrc),q(e.place),q((reviere.find(r=>r.id===e.revier)||{}).name||''),n((e.photos||[]).length||null),q(e.pain!=null&&e.pain!==''?G.pain.l[e.pain]:''),q(e.prog||''),q((e.cond||[]).join(', ')),q(e.find||''),q((e.comment||'').replace(/\r?\n/g,' '))].join(';'))}}
   return '﻿'+rows.join('\r\n')}
 $('#bExport').onclick=()=>{if(!entries.length){toast('Noch keine Einträge zum Exportieren');return}exportFile(`birdy-${nowLocal().slice(0,10)}.csv`,csv())};
+async function shareBlob(bl,name){const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(bl)});
+  await CP.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});const {uri}=await CP.Filesystem.getUri({path:name,directory:'CACHE'});await CP.Share.share({title:name,dialogTitle:'Speichern oder senden',files:[uri]})}
 async function exportFile(name,data){
+  if(data instanceof Blob){try{if(NATIVE&&CP.Filesystem&&CP.Share){await shareBlob(data,name);return}if(dl){await dl.save({filename:name,data});toast('Gespeichert');return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove();toast('Gespeichert: '+name)}catch(err){if(!/cancel|declined/i.test(String(err&&(err.code||err.message||err))))toast('Speichern nicht möglich')}return}
   const fallback=()=>{$('#csvTxt').value=data.slice(1);$('#csvBox').hidden=false;$('#csvBox').scrollIntoView()};
   if(NATIVE&&CP.Filesystem&&CP.Share){try{await CP.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});const {uri}=await CP.Filesystem.getUri({path:name,directory:'CACHE'});await CP.Share.share({title:'Birdy CSV',dialogTitle:'CSV speichern oder senden',files:[uri]})}catch(err){if(!/cancel/i.test(String(err&&(err.message||err))))fallback()}return}
   if(dl){try{await dl.save({filename:name,data});toast('CSV gespeichert')}catch(err){if(err&&err.code==='declined')return;fallback()}return}
@@ -815,7 +888,7 @@ function fbUI(){const ch=(vals,cur,k,cls)=>Object.keys(vals).map(v=>`<button typ
   $('#fbB').innerHTML=ch({y:'ja',n:'nein'},fbv.b===true?'y':fbv.b===false?'n':'','b');$('#fbBeute').hidden=fbv.b!==true;
   $('#fbSp').innerHTML=Object.keys(WILD).map(k=>`<button type="button" class="chip" data-fbsp="${k}" aria-pressed="${fbv.sp.has(k)}">${WILD[k].n}</button>`).join('')}
 function openFlight(date,revId){if(!S)return;if(!birds.length){toast('Bitte zuerst einen Vogel anlegen');return}
-  $('#fbBird').innerHTML=birds.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');$('#fbBird').value=sel||birds[0].id;
+  const HB=birds.filter(b=>!isPat(b));if(!HB.length){toast('Flüge gibt es nur bei Beizvögeln');return}$('#fbBird').innerHTML=HB.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');$('#fbBird').value=HB.some(b=>b.id===sel)?sel:HB[0].id;
   const L=allLocs().length?allLocs():[homeLoc()];$('#fbRev').innerHTML=L.map(l=>`<option value="${esc(l.id)}">${esc(l.id?l.name:'Heimatort'+(cfg.place?' ('+cfg.place+')':''))}</option>`).join('');$('#fbRev').value=L.some(l=>l.id===revId)?revId:L[0].id;
   $('#fbDate').value=date||todayStr();$('#fbDel').textContent='Bewertung löschen';$('#fbDel').dataset.arm='';fbLoad();$('#fdlg').showModal();try{document.activeElement?.blur()}catch{}}
 ['#fbDate','#fbRev','#fbBird'].forEach(q=>$(q).addEventListener('change',fbLoad));
@@ -915,9 +988,6 @@ $('#sgExport').onclick=()=>{if(!sights.length){toast('Noch keine Sichtungen');re
 
 /* ---------- Reiter: Jagd · Gewicht & Atzung · Motivation ---------- */
 let sec='jagd';try{sec=localStorage.getItem('birdy.sec')||'jagd'}catch{}
-function setSec(k){if(!['jagd','gewicht','motiv'].includes(k))k='jagd';sec=k;try{localStorage.setItem('birdy.sec',k)}catch{}
-  document.querySelectorAll('#secTabs [data-sec]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.sec===k)));
-  for(const x of ['jagd','gewicht','motiv'])$('#sec-'+x).hidden=x!==k;$('#bird').hidden=k!=='gewicht';if(k==='gewicht')requestAnimationFrame(draw)}
 $('#secTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){setSec(b.dataset.sec);window.scrollTo({top:0})}});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){setSec(g.dataset.go);window.scrollTo({top:0})}});
 
@@ -926,7 +996,7 @@ let homePlaces=[];
 function settingsUI(){if(!$('#sdlg').open)return;
   $('#sBirds').innerHTML=birds.length?birds.map(b=>`<li><span>${esc(b.name)} <small class="note">${esc(b.species||'')}${b.kammer?' · Kammer '+fmt(b.kammer)+' g':''}${b.target?' · Flug '+fmt(b.target)+' g':''}</small></span><button type="button" class="lnk" data-sbird="${esc(b.id)}">bearbeiten</button></li>`).join(''):'<li class="note">Noch kein Vogel angelegt.</li>';
   $('#sRevs').innerHTML=reviere.length?reviere.map(r=>`<li><span>${esc(r.name)} <small class="note">${esc(r.place||'')}</small></span><button type="button" class="lnk" data-srev="${esc(r.id)}">bearbeiten</button></li>`).join(''):'<li class="note">Noch kein Revier angelegt.</li>';
-  $('#sHome').textContent=cfg.place?'Aktuell: '+cfg.place:'Noch nicht festgelegt – wird fürs Flugwetter am Heimatort genutzt.'}
+  stationUI();$('#sHome').textContent=cfg.place?'Aktuell: '+cfg.place:'Noch nicht festgelegt – wird fürs Flugwetter am Heimatort genutzt.'}
 function openSettings(focusHome){$('#sdlg').showModal();settingsUI();if(focusHome)setTimeout(()=>$('#sHomeQ').focus(),50);else try{document.activeElement?.blur()}catch{}}
 $('#gear').onclick=()=>openSettings(false);$('#sClose').onclick=()=>$('#sdlg').close();
 $('#sdlg').addEventListener('click',e=>{const b=e.target.closest('[data-sbird]');if(b)openBird(birds.find(x=>x.id===b.dataset.sbird));const r=e.target.closest('[data-srev]');if(r)openRev(reviere.find(x=>x.id===r.dataset.srev)||null);
@@ -1027,6 +1097,194 @@ function renderHunt(){const box=$('#huntBox'),b=curBird();const F=flights.filter
    ${ok.length&&no.length?`<p class="note">Erfolgreiche Flüge: Ø Wind ${fmt(avg(ok.map(f=>f.wx?.wind).filter(x=>x!=null)))} km/h, Ø ${fmt(avg(ok.map(f=>f.wx?.tmax).filter(x=>x!=null)))} °C · ohne Beute: Ø Wind ${fmt(avg(no.map(f=>f.wx?.wind).filter(x=>x!=null)))} km/h, Ø ${fmt(avg(no.map(f=>f.wx?.tmax).filter(x=>x!=null)))} °C.</p>`:''}`}
 function renderInsights(){if(!S)return;try{renderReady();renderHunt();renderModel();renderMotiv();settingsUI()}catch(err){console.warn(err)}}
 
+/* ---------- Pflegevogel (Auffangstation) ---------- */
+let medis=[],gaben=[],docs=[],mDay='',mEdit=null;
+const isPat=b=>b?.kind==='patient';
+const PAIN=['keine','leicht','mittel','stark'],PROG=['schlechter','unverändert','besser','deutlich besser'];
+const DOCK=['Röntgen','Arztbrief','Befund / Labor','Foto','Sonstiges'];
+const patOf=b=>b?.pat||{};
+const daysIn=b=>{const d=patOf(b).in;if(!d)return null;const end=patOf(b).out||todayStr();return Math.max(0,Math.round((pDay(end)-pDay(d))/864e5))};
+const ddate=s=>s?dDate(s+(s.length===10?'T00:00':'')):'–';
+
+/* Bereiche je Vogelart */
+const SECS={hunt:[['jagd','Jagd'],['gewicht','Gewicht & Atzung'],['motiv','Motivation']],pat:[['genesung','Genesung'],['gewicht','Gewicht & Atzung'],['medi','Medikamente'],['akte','Akte & Bericht']]};
+const ALLSEC=['jagd','gewicht','motiv','genesung','medi','akte'];
+function secKind(){return isPat(curBird())?'pat':'hunt'}
+function setSec(k){const kind=secKind(),L=SECS[kind];if(!L.some(x=>x[0]===k)){let m=null;try{m=localStorage.getItem('birdy.sec.'+kind)}catch{}k=L.some(x=>x[0]===m)?m:L[0][0]}
+  sec=k;try{localStorage.setItem('birdy.sec.'+kind,k);localStorage.setItem('birdy.sec',k)}catch{}
+  $('#secTabs').innerHTML=L.map(([id,n])=>`<button type="button" role="tab" data-sec="${id}" aria-selected="${id===k}">${esc(n)}</button>`).join('');
+  for(const x of ALLSEC)$('#sec-'+x).hidden=x!==k;$('#bird').hidden=k!=='gewicht';if(k==='gewicht')requestAnimationFrame(draw)}
+function formMode(){const p=isPat(curBird());$('#fgPat').hidden=!p;$('#fgRev').hidden=p;$('#fgActs').hidden=p;$('#fgMood').hidden=p;$('#fgWx').hidden=p;$('#modelBox').hidden=p||$('#modelBox').hidden;
+  $('#c-wtime').previousElementSibling.textContent=p?'Gewogen':'Gewogen';$('#fC').placeholder=p?'z. B. Fixation kontrolliert, nimmt Atzung selbst auf …':'z. B. Kropf um 15 Uhr leer, kam sofort auf die Faust …'}
+
+/* ---------- Genesung ---------- */
+function renderGen(){const box=$('#genBox'),b=curBird();if(!isPat(b)){box.innerHTML='';return}const P=patOf(b),es=birdEntries(b.id),ws=es.filter(e=>e.weight!=null),first=ws[0],last=ws.at(-1);
+  const pe=es.filter(e=>e.pain!=null&&e.pain!==''),pg=es.filter(e=>e.prog),dt=todayStr(),dueToday=dosesOn(b.id,dt),given=dueToday.filter(x=>x.done).length;
+  const recent=[...es].reverse().slice(0,12);
+  box.innerHTML=`<div class="sh"><h2 style="margin:0">${esc(b.name)} <span class="stat-badge">${esc(P.stat||'in Behandlung')}</span></h2><button type="button" class="btn pri" data-go="gewicht">Tagescheck eintragen</button></div>
+   <dl class="pcard"><div><dt>Art</dt><dd>${esc(b.species||'–')}${P.age?' · '+esc(P.age):''}</dd></div><div><dt>Ring / Kennung</dt><dd>${esc(P.ring||'–')}</dd></div>
+    <div><dt>Aufnahme</dt><dd>${esc(ddate(P.in))}${daysIn(b)!=null?` · ${daysIn(b)} Tage in Pflege`:''}</dd></div><div><dt>Fundort</dt><dd>${esc(P.where||'–')}</dd></div>
+    <div><dt>Diagnose</dt><dd>${esc(P.diag||'–')}</dd></div><div><dt>Tierarzt</dt><dd>${esc(P.vet||'–')}</dd></div>
+    ${P.find?`<div style="grid-column:1/-1"><dt>Zustand bei Aufnahme</dt><dd style="font-weight:400">${esc(P.find)}</dd></div>`:''}</dl>
+   <div class="kv"><div><b>${last?fmt(last.weight,1)+' g':'–'}</b><span>aktuell${first&&last&&first!==last?` · ${last.weight-first.weight>=0?'+':'−'}${fmt(Math.abs(last.weight-first.weight),1)} g seit Aufnahme (${fmt(first.weight,1)} g)`:''}</span></div>
+    <div><b>${pe.length?PAIN[pe.at(-1).pain]:'–'}</b><span>Schmerz zuletzt${pe.length>1?` · bei Aufnahme ${PAIN[pe[0].pain]}`:''}</span></div>
+    <div><b>${pg.length?esc(pg.at(-1).prog):'–'}</b><span>Fortschritt zuletzt</span></div>
+    <div><b>${dueToday.length?`${given} / ${dueToday.length}`:'–'}</b><span>Medikamente heute gegeben <button type="button" class="lnk" data-go="medi">öffnen</button></span></div></div>
+   ${pe.length>1?`<p class="lg" style="margin:14px 0 6px">Schmerzverlauf</p><div class="strip" style="height:20px" role="img" aria-label="Schmerzverlauf">${pe.slice(-30).map(e=>`<i class="pain${e.pain}" style="opacity:1" title="${esc(dDate(e.ts))}: ${PAIN[e.pain]}"></i>`).join('')}</div><p class="note">grün = keine · gelb = leicht/mittel · rot = stark</p>`:''}
+   <p class="lg" style="margin:14px 0 4px">Letzte Checks</p>
+   ${recent.length?`<table class="tbl stack"><thead><tr><th>Datum</th><th>Gewicht</th><th>Atzung</th><th>Schmerz</th><th>Fortschritt</th><th>Befinden / Befund</th></tr></thead><tbody>${recent.map(e=>`<tr><td data-l="Datum">${esc(dDate(e.ts))}</td><td data-l="Gewicht" class="n">${e.weight!=null?fmt(e.weight,1)+' g':'–'}</td><td data-l="Atzung" class="n">${foodSum(e)?fmt(foodSum(e))+' g':'–'}</td><td data-l="Schmerz">${e.pain!=null&&e.pain!==''?PAIN[e.pain]:'–'}</td><td data-l="Fortschritt">${esc(e.prog||'–')}</td><td data-l="Befinden">${esc([(e.cond||[]).join(', '),e.find,e.comment].filter(Boolean).join(' · ')||'–')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Noch keine Checks. Trag täglich Gewicht, Atzung, Schmerz, Befinden und Fortschritt ein.</p>'}`}
+
+/* ---------- Medikamentenplan ---------- */
+const medActive=(m,d)=>m.from&&d>=m.from&&(!m.to||d<=m.to);
+const gabeId=(mid,d,t)=>`${mid}_${d}_${t.replace(':','')}`;
+function dosesOn(bid,d){const out=[];for(const m of medis.filter(m=>m.birdId===bid&&medActive(m,d)))for(const t of (m.times||[]))out.push({m,t,d,id:gabeId(m.id,d,t),done:gaben.some(g=>g.id===gabeId(m.id,d,t)&&g.done)});return out.sort((a,b)=>a.t<b.t?-1:1)}
+function adherence(m){let plan=0,done=0;const end=m.to&&m.to<todayStr()?m.to:todayStr();if(!m.from)return{plan,done};
+  for(let d=pDay(m.from);d<=pDay(end);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const ds=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;for(const t of (m.times||[])){if(ds===todayStr()&&t>nowLocal().slice(11,16))continue;plan++;if(gaben.some(g=>g.id===gabeId(m.id,ds,t)&&g.done))done++}}return{plan,done}}
+function renderMedi(){const box=$('#mediBox'),b=curBird();if(!isPat(b)){box.innerHTML='';return}if(!mDay)mDay=todayStr();
+  const D=dosesOn(b.id,mDay),M=medis.filter(m=>m.birdId===b.id).sort((a,c)=>(a.from||'')<(c.from||'')?1:-1);
+  box.innerHTML=`<div class="sh"><h2 style="margin:0">Medikamente</h2><button type="button" class="btn pri" id="mAdd">+ Medikament</button></div>
+   <div class="daynav"><button type="button" class="btn" data-mday="-1" aria-label="Vortag">◀</button><input type="date" id="mDay" value="${mDay}" style="width:auto"><button type="button" class="btn" data-mday="1" aria-label="Folgetag">▶</button>${mDay!==todayStr()?'<button type="button" class="lnk" data-mday="0">heute</button>':''}</div>
+   ${D.length?D.map(x=>`<label class="chk ${x.done?'done':''}"><input type="checkbox" data-gabe="${esc(x.id)}" data-mid="${esc(x.m.id)}" data-t="${esc(x.t)}" ${x.done?'checked':''}><b>${esc(x.t)}</b><span>${esc(x.m.name)} · ${esc(x.m.dose||'')} ${esc(x.m.route||'')}${x.m.note?`<small>${esc(x.m.note)}</small>`:''}</span></label>`).join(''):`<p class="note">Am ${esc(ddate(mDay))} sind keine Gaben geplant.</p>`}
+   <p class="lg" style="margin:18px 0 4px">Plan</p>
+   ${M.length?`<table class="tbl stack"><thead><tr><th>Medikament</th><th>Dosis</th><th>Uhrzeiten</th><th>Zeitraum</th><th>Gegeben</th><th></th></tr></thead><tbody>${M.map(m=>{const a=adherence(m);return`<tr><td data-l="Medikament"><b>${esc(m.name)}</b></td><td data-l="Dosis">${esc(m.dose||'–')} · ${esc(m.route||'')}</td><td data-l="Uhrzeiten">${esc((m.times||[]).join(', '))}</td><td data-l="Zeitraum">${esc(ddate(m.from))} – ${m.to?esc(ddate(m.to)):'offen'}</td><td data-l="Gegeben" class="n">${a.plan?`${a.done} / ${a.plan} (${fmt(a.done/a.plan*100)} %)`:'–'}</td><td><button type="button" class="lnk" data-medit="${esc(m.id)}">bearbeiten</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Noch kein Medikament im Plan.</p>'}`}
+$('#mediBox').addEventListener('click',e=>{if(e.target.closest('#mAdd'))openMed(null);const ed=e.target.closest('[data-medit]');if(ed)openMed(medis.find(m=>m.id===ed.dataset.medit));
+  const n=e.target.closest('[data-mday]');if(n){const v=+n.dataset.mday;if(v===0)mDay=todayStr();else{const d=pDay(mDay);d.setDate(d.getDate()+v);mDay=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}renderMedi()}});
+$('#mediBox').addEventListener('change',async e=>{if(e.target.id==='mDay'){mDay=e.target.value||todayStr();renderMedi();return}
+  const c=e.target.closest('[data-gabe]');if(!c||!S)return;const b=curBird();
+  try{if(c.checked)await S.set('gaben',c.dataset.gabe,{medId:c.dataset.mid,birdId:b.id,date:mDay,time:c.dataset.t,done:true,at:new Date().toISOString()});else await S.del('gaben',c.dataset.gabe)}catch{toast('Speichern fehlgeschlagen');c.checked=!c.checked}});
+function openMed(m){mEdit=m;$('#mTitle').textContent=m?'Medikament bearbeiten':'Medikament hinzufügen';$('#mName').value=m?.name||'';$('#mDose').value=m?.dose||'';$('#mRoute').value=m?.route||'oral';$('#mTimes').value=(m?.times||['08:00']).join(', ');
+  $('#mFrom').value=m?.from||todayStr();$('#mTo').value=m?.to||'';$('#mNote').value=m?.note||'';$('#mDel').hidden=!m;$('#mDel').textContent='Löschen';$('#mDel').dataset.arm='';$('#mdlg').showModal()}
+$('#mCancel').onclick=()=>$('#mdlg').close();
+$('#mf').addEventListener('submit',async e=>{e.preventDefault();const b=curBird();if(!S||!b)return;const name=$('#mName').value.trim();
+  const times=[...new Set($('#mTimes').value.split(/[,;\s]+/).map(t=>{const m=t.match(/^(\d{1,2})(?::?(\d{2}))?$/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);return h<24&&mi<60?`${pad(h)}:${pad(mi)}`:null}).filter(Boolean))].sort();
+  if(!name){toast('Bitte das Medikament eintragen');return}if(!times.length){toast('Bitte mindestens eine Uhrzeit angeben, z. B. 08:00');return}
+  const from=$('#mFrom').value||todayStr(),to=$('#mTo').value||'';if(to&&to<from){toast('„Bis“ liegt vor „Ab“');return}
+  try{await S.set('medis',mEdit?.id||rid('m'),{birdId:b.id,name:name.slice(0,80),dose:$('#mDose').value.trim().slice(0,60),route:$('#mRoute').value,times,from,to,note:$('#mNote').value.trim().slice(0,200),created:mEdit?.created||new Date().toISOString()});$('#mdlg').close();toast('Medikament gespeichert')}catch{toast('Speichern fehlgeschlagen')}});
+$('#mDel').onclick=async()=>{if(!mEdit||!S)return;if($('#mDel').dataset.arm!=='1'){$('#mDel').dataset.arm='1';$('#mDel').textContent='Wirklich löschen';return}
+  try{await S.del('medis',mEdit.id);for(const g of gaben.filter(g=>g.medId===mEdit.id))await S.del('gaben',g.id);$('#mdlg').close();toast('Medikament gelöscht')}catch{toast('Löschen fehlgeschlagen')}};
+
+/* ---------- Akte: Röntgenbilder, Arztbriefe, Befunde ---------- */
+async function uploadDoc(file){const isImg=/^image\//.test(file.type);
+  if(isImg)return{id:await upload(file),mime:'image/jpeg'};
+  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))throw{code:'unsupported_type'};
+  if(S?.local){const id=rid('d');await S.putBlob(id,file);return{id,mime:'application/pdf'}}
+  if(!as)throw{code:'not_granted'};const r=await as.upload(file,{type:'application/pdf'});return{id:r.id,mime:'application/pdf'}}
+async function blobOf(id){if(S?.local)return S.getBlob(id);const r=await fetch('/_blob/'+id);if(!r.ok)throw new Error('blob');return r.blob()}
+async function openDoc(d){if(d.mime!=='application/pdf'){lb(d.file);return}
+  try{const bl=await blobOf(d.file);if(NATIVE&&CP.Filesystem&&CP.Share){await shareBlob(bl,(d.title||'Dokument').replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.pdf');return}
+    const u=S?.local?URL.createObjectURL(bl):'/_blob/'+d.file;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}catch{toast('Dokument konnte nicht geöffnet werden')}}
+function renderAkte(){const box=$('#akteBox'),b=curBird();if(!isPat(b)){box.innerHTML='';return}const D=docs.filter(d=>d.birdId===b.id).sort((a,c)=>(a.date||'')<(c.date||'')?1:-1);
+  const st=cfg.station||{};
+  box.innerHTML=`<h2>Akte von ${esc(b.name)}</h2>
+   <div class="row"><div><label class="l" for="dKind">Art</label><select id="dKind">${DOCK.map(k=>`<option>${k}</option>`).join('')}</select></div><div><label class="l" for="dDate">Datum</label><input id="dDate" type="date" value="${todayStr()}"></div></div>
+   <label class="l" for="dTitle">Titel / Beschreibung</label><input id="dTitle" maxlength="120" placeholder="z. B. Röntgen Flügel links, 2 Ebenen">
+   <label class="btn file pri" style="margin-top:10px">Datei hochladen (Bild oder PDF)<input id="dFile" type="file" accept="image/*,application/pdf,.pdf" multiple></label>
+   ${D.length?`<div class="docs">${D.map(d=>`<div class="doc">${d.mime==='application/pdf'?`<div class="pdf" data-dopen="${esc(d.id)}" role="button" tabindex="0">PDF</div>`:pimg(d.file,'',d.title||d.kind)}<b>${esc(d.kind)}</b><span>${esc(ddate(d.date))}${d.title?' · '+esc(d.title):''}</span><span><button type="button" class="lnk" data-dopen="${esc(d.id)}">öffnen</button> · <button type="button" class="lnk" data-ddel="${esc(d.id)}" style="color:var(--warn)">löschen</button></span></div>`).join('')}</div>`:'<p class="note">Noch keine Dokumente. Röntgenbilder, Arztbriefe und Befunde hier sammeln – sie kommen mit in den Bericht.</p>'}
+   <h2 style="margin-top:24px">Bericht fürs Veterinäramt</h2>
+   <p class="note">PDF mit Stammdaten, Gewichtsverlauf, allen Checks (Schmerz, Befinden, Fortschritt), Medikation mit Gaben, Liste der Dokumente und den Röntgen-/Befundbildern.${st.name?'':' Tipp: Name und Anschrift der Station im Zahnrad eintragen, dann stehen sie im Briefkopf.'}</p>
+   <div class="row"><div><label class="l" for="rFrom">Von</label><input id="rFrom" type="date" value="${patOf(b).in||''}"></div><div><label class="l" for="rTo">Bis</label><input id="rTo" type="date" value="${todayStr()}"></div></div>
+   <label class="toggle" style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="rImg" checked style="width:22px;height:22px;min-height:0"> Bilder (Röntgen, Befunde, Fotos) einbinden</label>
+   <button type="button" class="btn pri" id="rMake" style="margin-top:12px">PDF-Bericht erstellen</button>`}
+$('#akteBox').addEventListener('change',async e=>{if(e.target.id!=='dFile')return;const files=[...e.target.files];e.target.value='';const b=curBird();if(!S||!b)return;
+  const kind=$('#dKind').value,date=$('#dDate').value||todayStr(),title=$('#dTitle').value.trim();
+  for(const f of files){try{toast('Wird hochgeladen …');const r=await uploadDoc(f);await S.set('dokumente',rid('d'),{birdId:b.id,kind,date,title:(title||f.name).slice(0,120),file:r.id,mime:r.mime,name:String(f.name).slice(0,120),created:new Date().toISOString()});toast('Dokument gespeichert')}catch(err){upErr(err)}}});
+$('#akteBox').addEventListener('click',async e=>{const o=e.target.closest('[data-dopen]');if(o){const d=docs.find(x=>x.id===o.dataset.dopen);if(d)openDoc(d)}
+  const x=e.target.closest('[data-ddel]');if(x){if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='wirklich?';return}const d=docs.find(y=>y.id===x.dataset.ddel);try{await S.del('dokumente',d.id);dropAssets([d.file]);toast('Dokument gelöscht')}catch{toast('Löschen fehlgeschlagen')}}
+  if(e.target.closest('#rMake'))makeReport()});
+
+/* ---------- Einstellungen: Station ---------- */
+function stationUI(){const s=cfg.station||{};$('#stName').value=s.name||'';$('#stAddr').value=s.addr||'';$('#stTel').value=s.tel||'';$('#stReg').value=s.reg||'';$('#stWho').value=s.who||''}
+$('#stSave').onclick=async()=>{cfg={...cfg,station:{name:$('#stName').value.trim(),addr:$('#stAddr').value.trim(),tel:$('#stTel').value.trim(),reg:$('#stReg').value.trim(),who:$('#stWho').value.trim()}};try{await S?.set('settings','main',cfg);toast('Station gespeichert')}catch{toast('Speichern fehlgeschlagen')}};
+
+/* ---------- Kleiner PDF-Ersteller (Text, Linien, JPEG-Bilder; Helvetica/WinAnsi) ---------- */
+function MiniPDF(){const W=595.28,H=841.89,pages=[],imgs=[];let cur=null;const mc=document.createElement('canvas').getContext('2d');
+  const WA={'€':128,'‚':130,'„':132,'…':133,'†':134,'‰':137,'‹':139,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153,'›':155,'≈':126};
+  const enc=t=>{let o='';for(const ch of String(t)){let c=WA[ch]??ch.charCodeAt(0);if(ch==='≈'){o+='~';continue}if(c>255||(c<32&&c!==10))c=63;const x=String.fromCharCode(c);o+=x==='('||x===')'||x==='\\'?'\\'+x:x}return o};
+  const col=c=>{const h=c.replace('#','');return[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ')};
+  const api={W,H,
+    page(){cur={s:'',img:new Set()};pages.push(cur);return api},
+    width(t,size=10,bold=false){mc.font=`${bold?'bold ':''}${size}px Helvetica, Arial, sans-serif`;return mc.measureText(String(t)).width},
+    text(x,y,t,o={}){const sz=o.size||10,f=o.bold?'F2':'F1';let xx=x;if(o.align==='right')xx=x-api.width(t,sz,o.bold);if(o.align==='center')xx=x-api.width(t,sz,o.bold)/2;
+      cur.s+=`BT ${col(o.color||'#1d1712')} rg /${f} ${sz} Tf ${xx.toFixed(2)} ${(H-y).toFixed(2)} Td (${enc(t)}) Tj ET\n`;return api},
+    wrap(t,w,size=10,bold=false){const out=[];for(const para of String(t??'').split('\n')){let line='';for(const word of para.split(/\s+/)){if(!word)continue;const tr=line?line+' '+word:word;if(api.width(tr,size,bold)<=w)line=tr;else{if(line)out.push(line);line=word;while(api.width(line,size,bold)>w&&line.length>1){let k=line.length;while(k>1&&api.width(line.slice(0,k),size,bold)>w)k--;out.push(line.slice(0,k));line=line.slice(k)}}}out.push(line)}return out},
+    line(x1,y1,x2,y2,o={}){cur.s+=`${col(o.color||'#999999')} RG ${o.w||.6} w ${o.dash?'[3 3] 0 d ':''}${x1.toFixed(2)} ${(H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(H-y2).toFixed(2)} l S${o.dash?' [] 0 d':''}\n`;return api},
+    poly(pts,o={}){if(pts.length<2)return api;cur.s+=`${col(o.color||'#000000')} RG ${o.w||1.2} w 1 j `+pts.map((p,i)=>`${p[0].toFixed(2)} ${(H-p[1]).toFixed(2)} ${i?'l':'m'}`).join(' ')+' S\n';return api},
+    rect(x,y,w,h,o={}){cur.s+=`${col(o.fill||'#eeeeee')} rg ${x.toFixed(2)} ${(H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f\n`;return api},
+    image(jpeg,iw,ih,x,y,w,h){const n='Im'+imgs.length;imgs.push({bytes:jpeg,w:iw,h:ih,n});cur.img.add(n);cur.s+=`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(H-y-h).toFixed(2)} cm /${n} Do Q\n`;return api},
+    blob(){const parts=[],off=[];let len=0;const te=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
+      const push=b=>{parts.push(b);len+=b.length};const obj=(n,body)=>{off[n]=len;push(te(`${n} 0 obj\n`));for(const p of [].concat(body))push(typeof p==='string'?te(p):p);push(te('\nendobj\n'))};
+      push(te('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));const nP=pages.length,firstPage=5+imgs.length,kids=pages.map((_,i)=>`${firstPage+i*2} 0 R`).join(' ');
+      obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${nP} >>`);
+      obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      imgs.forEach((im,i)=>obj(5+i,[`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`,im.bytes,'\nendstream']));
+      pages.forEach((p,i)=>{const pn=firstPage+i*2,cn=pn+1,xo=[...p.img].map(n=>`/${n} ${5+imgs.findIndex(m=>m.n===n)} 0 R`).join(' ');
+        obj(pn,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo?` /XObject << ${xo} >>`:''} >> /Contents ${cn} 0 R >>`);
+        const c=te(p.s);obj(cn,[`<< /Length ${c.length} >>\nstream\n`,c,'\nendstream'])});
+      const n=firstPage+nP*2,xs=len;let x=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let i=1;i<n;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+      push(te(x+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF\n`));return new Blob(parts,{type:'application/pdf'})}};
+  return api}
+async function jpegOf(blob,max=1400){const bm=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return{bytes:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height}}
+
+/* ---------- Patientenbericht ---------- */
+async function makeReport(){const b=curBird();if(!isPat(b))return;const btn=$('#rMake');btn.disabled=true;btn.textContent='Bericht wird erstellt …';
+  try{const P=patOf(b),st=cfg.station||{},from=$('#rFrom').value||P.in||'0000-01-01',to=$('#rTo').value||todayStr(),withImg=$('#rImg').checked;
+    const E=birdEntries(b.id).filter(e=>e.ts.slice(0,10)>=from&&e.ts.slice(0,10)<=to),ws=E.filter(e=>e.weight!=null),M=medis.filter(m=>m.birdId===b.id),Dc=docs.filter(d=>d.birdId===b.id&&(!d.date||(d.date>=from&&d.date<=to))).sort((a,c)=>(a.date||'')<(c.date||'')?-1:1);
+    const pdf=MiniPDF(),L=48,R=pdf.W-48,CW=R-L;let y=0,pageNo=0;
+    const head=()=>{pdf.page();pageNo++;pdf.rect(0,0,pdf.W,6,{fill:'#2e2219'});pdf.text(L,30,st.name||'Auffangstation',{size:9,bold:true,color:'#6b6159'});pdf.text(R,30,`Patientenbericht ${b.name} · Seite ${pageNo}`,{size:9,align:'right',color:'#6b6159'});pdf.line(L,38,R,38,{color:'#e7e1da'});y=58};
+    const need=h=>{if(y+h>pdf.H-50)head()};
+    const h2=t=>{need(40);y+=8;pdf.text(L,y,t,{size:13,bold:true});y+=6;pdf.line(L,y,R,y,{color:'#f2b632',w:1.2});y+=14};
+    const para=(t,o={})=>{for(const ln of pdf.wrap(t,o.w||CW,o.size||10,o.bold)){need(14);pdf.text(o.x||L,y,ln,o);y+=(o.size||10)*1.4}};
+    const kv=rows=>{const c1=130;for(const [k,v] of rows){if(v==null||v==='')continue;const lines=pdf.wrap(v,CW-c1,10);need(lines.length*14+2);pdf.text(L,y,k,{size:9,color:'#6b6159'});lines.forEach((ln,i)=>pdf.text(L+c1,y+i*14,ln,{size:10}));y+=lines.length*14+3}};
+    // Titel
+    head();pdf.text(L,y+6,'Patientenbericht',{size:22,bold:true});y+=30;pdf.text(L,y,`${b.name} · ${b.species||'Greifvogel'}`,{size:14});y+=18;
+    pdf.text(L,y,`Zeitraum ${ddate(from==='0000-01-01'?'':from)} bis ${ddate(to)} · erstellt am ${dDate(nowLocal())}`,{size:9,color:'#6b6159'});y+=16;
+    if(st.name||st.addr){kv([['Station',st.name],['Anschrift',st.addr],['Kontakt',st.tel],['Genehmigung / Az.',st.reg],['Verantwortlich',st.who]]);y+=4}
+    h2('Patient');kv([['Art',b.species],['Ring / Kennung',P.ring],['Alter / Geschlecht',P.age||b.sex],['Aufnahme',ddate(P.in)],['Fundort',P.where],['Zustand bei Aufnahme',P.find],['Diagnose',P.diag],['Tierarzt / Praxis',P.vet],['Status',P.stat||'in Behandlung'],['Entlassen',P.out?ddate(P.out):''],['Tage in Pflege',daysIn(b)!=null?String(daysIn(b)):'']]);
+    // Zusammenfassung
+    const pe=E.filter(e=>e.pain!=null&&e.pain!==''),pg=E.filter(e=>e.prog);h2('Zusammenfassung');
+    kv([['Gewicht',ws.length?`${fmt(ws[0].weight,1)} g (${dDate(ws[0].ts)}) bis ${fmt(ws.at(-1).weight,1)} g (${dDate(ws.at(-1).ts)}), Veränderung ${ws.at(-1).weight-ws[0].weight>=0?'+':'-'}${fmt(Math.abs(ws.at(-1).weight-ws[0].weight),1)} g`:'keine Wiegung im Zeitraum'],
+      ['Atzung',E.length?`${fmt(E.reduce((s,e)=>s+foodSum(e),0))} g gesamt, Ø ${fmt(E.reduce((s,e)=>s+foodSum(e),0)/Math.max(1,new Set(E.map(e=>e.ts.slice(0,10))).size))} g pro Tag mit Eintrag`:''],
+      ['Schmerz',pe.length?`${PAIN[pe[0].pain]} (${dDate(pe[0].ts)}) bis ${PAIN[pe.at(-1).pain]} (${dDate(pe.at(-1).ts)})`:''],['Fortschritt zuletzt',pg.length?`${pg.at(-1).prog} (${dDate(pg.at(-1).ts)})`:''],['Checks im Zeitraum',String(E.length)]]);
+    // Gewichtskurve
+    if(ws.length>1){h2('Gewichtsverlauf');need(170);const gx=L+34,gw=CW-40,gy=y,gh=130,lo=Math.min(...ws.map(e=>e.weight))-5,hi=Math.max(...ws.map(e=>e.weight))+5,t0=new Date(ws[0].ts).getTime(),t1=Math.max(t0+864e5,new Date(ws.at(-1).ts).getTime());
+      const X=t=>gx+(new Date(t).getTime()-t0)/(t1-t0)*gw,Y=w=>gy+(hi-w)/(hi-lo)*gh;
+      for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,yy=Y(v);pdf.line(gx,yy,gx+gw,yy,{color:'#e7e1da',w:.4});pdf.text(gx-4,yy+3,fmt(v),{size:7,align:'right',color:'#6b6159'})}
+      pdf.poly(ws.map(e=>[X(e.ts),Y(e.weight)]),{color:'#2e2219',w:1.4});pdf.text(gx,gy+gh+12,dDate(ws[0].ts),{size:7,color:'#6b6159'});pdf.text(gx+gw,gy+gh+12,dDate(ws.at(-1).ts),{size:7,align:'right',color:'#6b6159'});pdf.text(gx-30,gy-6,'g',{size:7,color:'#6b6159'});y=gy+gh+26}
+    // Verlauf
+    h2('Verlauf der Checks');const cols=[['Datum',62],['Gewicht',48],['Atzung',42],['Schmerz',46],['Fortschritt',62],['Befinden / Befund / Notiz',CW-260]];
+    const th=()=>{need(20);let x=L;pdf.rect(L,y-10,CW,14,{fill:'#f4efe9'});for(const [n,w] of cols){pdf.text(x+2,y,n,{size:8,bold:true});x+=w}y+=10};th();
+    for(const e of E){const note=[(e.cond||[]).join(', '),e.find,e.comment].filter(Boolean).join(' · '),lines=pdf.wrap(note||'–',cols[5][1]-4,8),h=Math.max(1,lines.length)*11+4;
+      if(y+h>pdf.H-50){head();th()}let x=L;const cells=[dDate(e.ts).slice(0,6)+' '+e.ts.slice(11,16),e.weight!=null?fmt(e.weight,1)+' g':'–',foodSum(e)?fmt(foodSum(e))+' g':'–',e.pain!=null&&e.pain!==''?PAIN[e.pain]:'–',e.prog||'–'];
+      cells.forEach((c,i)=>{pdf.text(x+2,y+2,c,{size:8});x+=cols[i][1]});lines.forEach((ln,i)=>pdf.text(x+2,y+2+i*11,ln,{size:8}));y+=h;pdf.line(L,y-6,R,y-6,{color:'#eeeeee',w:.3})}
+    if(!E.length)para('Keine Checks im Zeitraum.');
+    // Medikation
+    h2('Medikation');if(!M.length)para('Keine Medikamente im Plan.');
+    for(const m of M){const a=adherence(m);para(`${m.name} · ${m.dose||''} ${m.route||''} · ${(m.times||[]).join(', ')} Uhr · ${ddate(m.from)} bis ${m.to?ddate(m.to):'offen'} · gegeben ${a.done} von ${a.plan}${a.plan?' ('+fmt(a.done/a.plan*100)+' %)':''}${m.note?' · '+m.note:''}`,{size:9})}
+    // Dokumente
+    h2('Dokumente');if(!Dc.length)para('Keine Dokumente im Zeitraum.');for(const d of Dc)para(`${ddate(d.date)} · ${d.kind} · ${d.title||d.name||''}${d.mime==='application/pdf'?' (PDF, liegt der Akte bei)':''}`,{size:9});
+    if(withImg){const I=Dc.filter(d=>d.mime!=='application/pdf');if(I.length){h2('Bilder');const bw=(CW-16)/2;let col2=0,rowH=0;
+      for(const d of I){try{const j=await jpegOf(await blobOf(d.file));const ih=Math.min(bw*j.h/j.w,300),iw=ih*j.w/j.h;if(col2===0)need(ih+30);const x=L+col2*(bw+16);pdf.image(j.bytes,j.w,j.h,x,y,iw,ih);pdf.text(x,y+ih+11,`${ddate(d.date)} · ${d.kind}${d.title?' · '+d.title:''}`.slice(0,70),{size:8,color:'#6b6159'});rowH=Math.max(rowH,ih+22);
+        if(col2===1){y+=rowH;rowH=0;col2=0}else col2=1}catch{}}if(col2===1)y+=rowH}}
+    need(40);y+=10;para('Erstellt mit Birdy – Greifvogel-Tagebuch. Angaben laut Pflegeprotokoll der Station.',{size:8,color:'#6b6159'});
+    const name=`Patientenbericht_${b.name.replace(/[^\wäöüÄÖÜß-]+/g,'_')}_${todayStr()}.pdf`;await exportFile(name,pdf.blob());window.__lastPdf=pdf.blob()}
+  catch(err){console.warn(err);toast('Bericht konnte nicht erstellt werden')}
+  btn.disabled=false;btn.textContent='PDF-Bericht erstellen'}
+function renderPatient(){try{formMode();renderGen();renderMedi();renderAkte()}catch(err){console.warn(err)}}
+
+/* ---------- Darstellung: Farbschema und Hell/Dunkel ---------- */
+const SCHEMES=[['leder','Leder','#2e2219','#f2b632'],['wald','Wald','#1e3a2f','#e0b65a'],['himmel','Himmel','#1c3550','#f39a4b'],['heide','Heide','#3a2342','#e9b949'],['schiefer','Schiefer','#2b2f33','#6fc2b0'],['papier','Papier','#efe8dd','#2e6b8a']];
+const MODES=[['auto','automatisch'],['light','hell'],['dark','dunkel']];
+let look={scheme:'leder',mode:'auto'};try{look={...look,...JSON.parse(localStorage.getItem('birdy.look')||'{}')}}catch{}
+function applyLook(){const r=document.documentElement;if(look.scheme&&look.scheme!=='leder')r.dataset.scheme=look.scheme;else delete r.dataset.scheme;
+  if(look.mode==='light'||look.mode==='dark')r.dataset.theme=look.mode;else if(!INCLAUDE)delete r.dataset.theme;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(SCHEMES.find(x=>x[0]===look.scheme)||SCHEMES[0])[2];
+  try{localStorage.setItem('birdy.look',JSON.stringify(look))}catch{}lookUI();if(typeof draw==='function')requestAnimationFrame(draw)}
+function lookUI(){const a=$('#lookScheme'),b=$('#lookMode');if(!a)return;a.innerHTML=SCHEMES.map(([k,n,c1,c2])=>`<button type="button" class="chip" data-scheme="${k}" aria-pressed="${look.scheme===k}"><span class="sw" style="background:linear-gradient(135deg,${c1} 50%,${c2} 50%)"></span>${n}</button>`).join('');
+  b.innerHTML=MODES.map(([k,n])=>`<button type="button" class="chip" data-mode="${k}" aria-pressed="${look.mode===k}">${n}</button>`).join('')}
+$('#sdlg').addEventListener('click',async e=>{const c=e.target.closest('[data-scheme]'),m=e.target.closest('[data-mode]');if(!c&&!m)return;if(c)look.scheme=c.dataset.scheme;if(m)look.mode=m.dataset.mode;applyLook();
+  try{cfg={...cfg,look:{...look}};await S?.set('settings','main',cfg)}catch{}});
+applyLook();
 /* ---------- App (Android): Zurück-Taste, Version, Updates ---------- */
 async function latest(){ // erst die öffentliche Web-App-Seite, sonst GitHub-Releases (nur bei öffentlichem Repo lesbar)
   try{const r=await fetch(PAGES+'version.json',{cache:'no-store'});if(r.ok){const j=await r.json();if(+j.build>0)return{build:+j.build,name:String(j.version||''),apk:PAGES+'birdy.apk'}}}catch{}
@@ -1045,14 +1303,17 @@ if(NATIVE){try{CP.App?.addListener('backButton',()=>{const d=[...document.queryS
 const use=n=>{try{return INCLAUDE?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
 const stEl=$('#status');let live=false;
 function startStore(){
-  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null,wild:Array.isArray(m.wild)?m.wild.filter(k=>WILD[k]):[]};wxInfo();wildUI();loadFc()});
+  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null,wild:Array.isArray(m.wild)?m.wild.filter(k=>WILD[k]):[],station:m.station&&typeof m.station==='object'?m.station:{},look:m.look&&typeof m.look==='object'?m.look:undefined};if(cfg.look&&(cfg.look.scheme!==look.scheme||cfg.look.mode!==look.mode)&&SCHEMES.some(x=>x[0]===cfg.look.scheme)){look={scheme:cfg.look.scheme,mode:MODES.some(x=>x[0]===cfg.look.mode)?cfg.look.mode:'auto'};applyLook()}wxInfo();wildUI();loadFc()});
   S.sub('flugtage',d=>{flights=d.map(f=>({...f,date:String(f.date||f.id)}));renderFc();renderInsights()});
   S.sub('reviere',d=>{reviere=d.filter(r=>r&&r.name).sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);revSelect();renderFc();renderInsights();loadFc()});
+  S.sub('medis',d=>{medis=d;renderPatient()});
+  S.sub('gaben',d=>{gaben=d;renderPatient()});
+  S.sub('dokumente',d=>{docs=d.filter(x=>x&&x.file);renderPatient()});
   S.sub('sichtungen',d=>{sights=d.filter(x=>x&&typeof x.ts==='string');wildUI();renderFc()});
   S.sub('birds',d=>{birds=d.sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render()});
   S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert · zur Sicherung regelmäßig als CSV exportieren`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
   render();wxInfo()}
-resetForm();setSec(sec);render();
+resetForm();render();
 (async()=>{
   if(INCLAUDE){const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);
     use('downloads').then(x=>{dl=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo();loadFc()});

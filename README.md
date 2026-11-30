@@ -37,6 +37,8 @@ Die App liest dafür `version.json` von der Web-App-Seite.
 - **Reviere:** eigenes Wetter je Revier, vorkommende Wildarten, Rangliste „Bestes Revier“ je Tag
 - **Wildarten & Sichtungen:** Aktivitätsbalken für Krähen, Elstern, Tauben, Enten, Gänse, Hase, Kaninchen, Reh; „Beste Zeit“ zum Jagen/Trainieren; eigene Sichtungen verfeinern die Muster
 - **Jagdstil:** Ansitzjäger (bodennah) oder Anwarter (Falken) mit Höhenwetter 200–1000 m (Höhenwind, Thermik, Gewitter, tiefe Wolken)
+- **Pflegevögel (Auffangstation):** Stammdaten (Aufnahme, Fundort, Zustand, Diagnose, Tierarzt, Status), Tagescheck mit Gewicht, Atzung, Schmerz, Befinden, Fortschritt und Befund; Medikamentenplan zum Abhaken; Akte mit Röntgenbildern, Arztbriefen und Befunden; **PDF-Patientenbericht** fürs Veterinäramt
+- **Darstellung:** Farbschemen Leder, Wald, Himmel, Heide, Schiefer, Papier – jeweils hell, dunkel oder automatisch
 - **CSV-Export** (Semikolon-getrennt, Excel-tauglich) und **CSV-Import**
 
 ## Aufbau
@@ -65,6 +67,6 @@ Android installiert ein Update nur, wenn es mit **demselben Schlüssel** signier
 
 ## CSV-Spalten
 
-Vogel, Art, Geschlecht, Datum, Uhrzeit, Wiegezeitpunkt, Gewicht_g, Diff_zur_letzten_Wiegung_g, Kammergewicht_g, Diff_zum_Kammergewicht_g, Prozent_vom_Kammergewicht, Fluggewicht_g, Diff_zum_Fluggewicht_g, Aktivitaet, Flugtag_Wetter, Flugtag_Motivation, Flugtag_Stimmung, Atzung_gesamt_g, Atzung_Stueck, Atzung_Details, Stimmung, Temperatur_C, Gefuehlt_C, Luftfeuchte_pct, Wind, Niederschlag, Himmel, Wetterlage, Wetterwarnung, Wetterquelle, Ort, Revier, Fotos_Anzahl, Kommentar
+Vogel, Art, Geschlecht, Datum, Uhrzeit, Wiegezeitpunkt, Gewicht_g, Diff_zur_letzten_Wiegung_g, Kammergewicht_g, Diff_zum_Kammergewicht_g, Prozent_vom_Kammergewicht, Fluggewicht_g, Diff_zum_Fluggewicht_g, Aktivitaet, Flugtag_Wetter, Flugtag_Motivation, Flugtag_Stimmung, Flugtag_Beute, Atzung_gesamt_g, Atzung_Stueck, Atzung_Details, Stimmung, Temperatur_C, Gefuehlt_C, Luftfeuchte_pct, Wind, Niederschlag, Himmel, Wetterlage, Wetterwarnung, Wetterquelle, Ort, Revier, Fotos_Anzahl, Schmerz, Fortschritt, Befinden, Befund, Kommentar
 
 Sichtungen werden separat exportiert: Datum, Uhrzeit, Revier, Wildarten, Menge, Nichts_gesehen, Bezug_Sonne, Stunden_zur_Sonne, Temperatur_C, Wind_kmh, Niederschlag_mm
