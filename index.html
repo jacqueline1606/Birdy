@@ -58,7 +58,20 @@ button{font:inherit;color:inherit}
 .btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.lnk:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 main{display:grid;gap:22px;padding:20px max(4vw,16px) 48px;max-width:1240px;margin:0 auto}
 .secv{display:grid;gap:24px;align-items:start}
-@media(min-width:960px){#sec-gewicht{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#formBox{position:sticky;top:72px;grid-column:2;grid-row:1/span 3;max-height:calc(100vh - 88px);overflow:auto}#sec-jagd{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){#sec-gewicht{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}#formBox{position:sticky;top:72px;grid-column:2;grid-row:1/span 3;max-height:calc(100vh - 88px);overflow:auto}#sec-jagd{grid-template-columns:minmax(0,1fr)}}
+/* Tablet / Querformat */
+@media(min-width:900px){
+  main{max-width:1440px}
+  #sec-jagd{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);grid-template-areas:"fc ready" "fc quick" "fc hunt" "fc rest";align-items:start}
+  #ready{grid-area:ready}#quick{grid-area:quick;margin:0}#sec-jagd>#fcBox{grid-column:1;grid-row:1/span 4}#huntBox{grid-area:hunt}
+  #sec-jagd>#ready:empty{display:none}
+  #sec-genesung,#sec-medi,#sec-akte,#sec-motiv{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+  .panoband .pano{width:min(100%,calc(clamp(64px,12vw,120px) * 2.557))}
+  #sdlg{max-width:680px}
+  .bird{margin-bottom:4px}
+}
+@media(min-width:900px){#fcDays.days{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}}
+@media(min-width:1300px){#fcDays.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .gear{border:0;background:transparent;color:var(--hdrInk);width:48px;height:48px;border-radius:12px;display:grid;place-items:center;cursor:pointer}.gear:hover{background:#ffffff14}.gear:focus-visible{outline:3px solid var(--ac)}
 .secnav{position:sticky;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(4vw,16px);overflow-x:auto;scrollbar-width:none}
 .secnav button{flex:1 0 auto;border:0;background:none;min-height:50px;padding:0 14px;font:600 15px Inter,sans-serif;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
