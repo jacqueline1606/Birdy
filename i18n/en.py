@@ -733,3 +733,12 @@ PHRASE.update({"atzt aus der Hand": "feeds from the hand", "Gewölle ausgeworfen
  "Kot grünlich": "greenish mutes", "kein Kot": "no mutes", "Flügel hängt": "wing drooping", "schont Bein": "favours leg", "Bewegung normal": "normal movement",
  "Bewegung unsicher": "unsteady movement", "Flugversuche": "attempts to fly", "Geschmeiß / Kot": "Mutes", "Verhalten": "Behaviour", "Haltung & Bewegung": "Posture & movement"})
 EXACT.update({"Geschmeiß / Kot": "Mutes", "Verhalten": "Behaviour", "Haltung & Bewegung": "Posture & movement"})
+EXACT.update({"Auswahllisten": "Selection lists",
+"Eigene Einträge ergänzen oder vorhandene ausblenden. Ausgeblendetes bleibt in alten Einträgen erhalten und lässt sich wieder einblenden.": "Add your own entries or hide existing ones. Hidden items stay in old entries and can be shown again.",
+"Liste": "List", "Wildarten": "Quarry species", "Stimmung (Beizvogel)": "Mood (falconry bird)", "Aktivitäten (Beizvogel)": "Activities (falconry bird)",
+"Befinden – Atzung (Pflegevogel)": "Condition – food (patient)", "Befinden – Geschmeiß / Kot (Pflegevogel)": "Condition – mutes (patient)",
+"Befinden – Verhalten (Pflegevogel)": "Condition – behaviour (patient)", "Befinden – Haltung & Bewegung (Pflegevogel)": "Condition – posture & movement (patient)",
+"Atzungsarten": "Types of food", "Neuer Eintrag": "New entry", "Hinzufügen": "Add", "Hinzugefügt": "Added", "Gibt es schon": "Already exists",
+"Aktivität der neuen Wildart": "Activity of the new species", "tagaktiv": "diurnal", "dämmerungsaktiv": "crepuscular", "nachtaktiv": "nocturnal",
+"als Warnzeichen markieren": "mark as warning sign", "Ausblenden": "Hide", "Einblenden": "Show"})
+PHRASE.update({"Eigene Wildart": "Own species", "allgemeines Muster": "general pattern", "tagaktiv": "diurnal", "dämmerungsaktiv": "crepuscular", "nachtaktiv": "nocturnal"})
