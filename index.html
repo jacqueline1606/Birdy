@@ -118,6 +118,7 @@ dialog::backdrop{background:#000a}
 .rate button[aria-pressed=true]{color:#fff;font-weight:700}
 .rate button.g[aria-pressed=true]{background:#2f7d4f;border-color:#2f7d4f}.rate button.s[aria-pressed=true]{background:#9a6f00;border-color:#9a6f00}.rate button.x[aria-pressed=true]{background:#c62828;border-color:#c62828}
 .rl{font-size:12px;color:var(--mut)}
+.rateg{display:grid;gap:6px}.rrow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px;align-items:center}.rrow>span{font-size:13px;color:var(--mut)}
 #fcLearn{margin:12px 0 0}
 .chip.add{border-style:dashed}
 .rank{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--card);font-size:14px}
@@ -208,9 +209,9 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
 
       <span class="lg">Was hat der Vogel heute gemacht? (mehrere möglich)</span><div class="chips" id="c-acts"></div>
 
-      <span class="lg">Futter</span>
+      <span class="lg">Atzung</span>
       <div id="foods"></div>
-      <button type="button" class="lnk" id="addFood">+ weiteres Futter</button>
+      <button type="button" class="lnk" id="addFood">+ weitere Atzung</button>
 
       <span class="lg">Wie ist der Vogel drauf? (mehrere möglich)</span><div class="chips" id="c-mood"></div>
 
@@ -320,7 +321,7 @@ const FOOD=['Küken','Maus','Ratte','Wachtel','Taube','Kaninchen/Hase','Rind/Her
 const G={
   wtime:{l:['morgens','vor dem Flug','nach dem Flug','abends']},
   acts:{multi:1,l:['Ruhetag','Federspiel','Jagdtraining','Freiflug','Freie Folge','Beizjagd','Beizjagd mit Beute']},
-  mood:{multi:1,l:['gut gelaunt','ruhig','aufmerksam','jagdfreudig','zögert bei der Jagd','grummelig','aggressiv','nervös','träge','bettelt / schreit','kröpft schlecht'],neg:['zögert bei der Jagd','grummelig','aggressiv','nervös','träge','kröpft schlecht']},
+  mood:{multi:1,l:['gut gelaunt','ruhig','aufmerksam','jagdfreudig','zögert bei der Jagd','grummelig','aggressiv','nervös','träge','bettelt / schreit','atzt schlecht'],neg:['zögert bei der Jagd','grummelig','aggressiv','nervös','träge','atzt schlecht']},
   wind:{l:['windstill','leicht','mäßig','stark','stürmisch']},
   prec:{l:['trocken','Nebel','Niesel','Regen','Schnee','Frost/Glätte']},
   sky:{l:['sonnig','heiter','bewölkt','bedeckt']}
@@ -336,6 +337,7 @@ const dDate=ts=>{const [d]=ts.split('T');const [y,m,da]=d.split('-');return `${d
 const dShort=ts=>{const [d]=ts.split('T');const [,m,da]=d.split('-');return `${da}.${m}.`};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 const foodSum=e=>(e.food||[]).reduce((a,f)=>a+(num(f.g)||0),0);
+const moodOf=e=>(e.mood||[]).map(m=>m==='kröpft schlecht'?'atzt schlecht':m);
 const actsOf=e=>Array.isArray(e.acts)?e.acts:(e.act?[e.act]:[]);
 const birdEntries=id=>entries.filter(e=>e.birdId===id).sort((a,b)=>a.ts<b.ts?-1:1);
 const pctK=(w,b)=>w!=null&&b?.kammer?(w-b.kammer)/b.kammer*100:null;
@@ -380,7 +382,7 @@ function chips(){for(const k in G){const g=G[k];$('#c-'+k).innerHTML=g.l.map(v=>
 document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-g]');if(!c)return;const k=c.dataset.g,v=c.dataset.v;if(G[k].multi){st[k].has(v)?st[k].delete(v):st[k].add(v)}else st[k]=st[k]===v?'':v;if(['wind','prec','sky'].includes(k))st.wx.src='manuell';chips()});
 
 /* ---------- Futter ---------- */
-function foods(){$('#foods').innerHTML=st.food.map((f,i)=>`<div class="food"><select data-i="${i}" data-k="type" aria-label="Futterart">${FOOD.concat(FOOD.includes(f.type)?[]:[f.type]).map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="g" type="number" inputmode="decimal" step="1" min="0" placeholder="Gramm" aria-label="Gramm" value="${esc(f.g)}"><input data-i="${i}" data-k="n" type="number" inputmode="numeric" step="1" min="0" placeholder="Stk." aria-label="Stück" value="${esc(f.n)}"><button type="button" class="x" data-rm="${i}" aria-label="Futter entfernen">×</button></div>`).join('')}
+function foods(){$('#foods').innerHTML=st.food.map((f,i)=>`<div class="food"><select data-i="${i}" data-k="type" aria-label="Atzungsart">${FOOD.concat(FOOD.includes(f.type)?[]:[f.type]).map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="g" type="number" inputmode="decimal" step="1" min="0" placeholder="Gramm" aria-label="Gramm" value="${esc(f.g)}"><input data-i="${i}" data-k="n" type="number" inputmode="numeric" step="1" min="0" placeholder="Stk." aria-label="Stück" value="${esc(f.n)}"><button type="button" class="x" data-rm="${i}" aria-label="Atzung entfernen">×</button></div>`).join('')}
 $('#foods').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)st.food[+t.dataset.i][t.dataset.k]=t.value});
 $('#foods').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){st.food.splice(+b.dataset.rm,1);if(!st.food.length)st.food.push({type:'Küken',g:'',n:''});foods()}});
 $('#addFood').onclick=()=>{st.food.push({type:'Küken',g:'',n:''});foods()};
@@ -396,7 +398,7 @@ const wxMode=()=>mcp?'aw':(!INCLAUDE?'om':null);
 function wxInfo(){const w=st.wx,m=wxMode();$('#wxBtn').hidden=!m;$('#placeChg').hidden=!m||!cfg.place;
   $('#wxInfo').textContent=(w.src==='AccuWeather'||w.src==='Open-Meteo')?`${w.src} · ${w.place||''} · ${w.at||''}${w.text?' · '+w.text:''}${w.feel!=null?' · gefühlt '+fmt(w.feel,1)+' °C':''}${w.hum!=null?' · Luftfeuchte '+fmt(w.hum)+' %':''}${w.alert?' · ⚠ '+w.alert:''}`:(cfg.place&&m?`Ort: ${cfg.place}`:m?'':'Automatischer Wetterabruf ist in dieser Ansicht nicht verfügbar – bitte selbst eintragen.')}
 function resetForm(){editId=null;st=blank();$('#fTs').value=nowLocal();$('#fW').value='';$('#fT').value='';$('#fC').value='';$('#fTitle').textContent='Neuer Eintrag';$('#fSave').textContent='Eintrag speichern';$('#fCancel').hidden=true;chips();foods();thumbs();wxInfo()}
-function loadForm(e){resetForm();editId=e.id;st.wtime=e.wtime||'';st.acts=new Set(actsOf(e));st.mood=new Set(e.mood||[]);st.wind=e.wind||'';st.prec=e.prec||'';st.sky=e.sky||'';
+function loadForm(e){resetForm();editId=e.id;st.wtime=e.wtime||'';st.acts=new Set(actsOf(e));st.mood=new Set(moodOf(e));st.wind=e.wind||'';st.prec=e.prec||'';st.sky=e.sky||'';
   st.food=(e.food&&e.food.length?e.food:[{type:'Küken',g:'',n:''}]).map(f=>({type:f.type,g:f.g??'',n:f.n??''}));st.photos=(e.photos||[]).filter(okId);st.orig=[...st.photos];
   $('#fRev').value=reviere.some(r=>r.id===e.revier)?e.revier:'';
   st.wx={src:e.wxSrc||'',place:e.place||'',at:e.wxAt||'',text:e.wxText||'',feel:e.feel??null,hum:e.hum??null,alert:e.alert||''};
@@ -410,7 +412,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sel){toast('B
   const food=st.food.filter(f=>num(f.g)!=null||num(f.n)!=null).map(f=>({type:f.type,g:num(f.g),n:num(f.n)}));
   const w=st.wx;const o={revier:$('#fRev').value||'',birdId:sel,ts:$('#fTs').value||nowLocal(),weight:num($('#fW').value),wtime:st.wtime,acts:[...st.acts],food,mood:[...st.mood],temp:num($('#fT').value),wind:st.wind,prec:st.prec,sky:st.sky,
     wxSrc:w.src||'',place:w.place||'',wxAt:w.at||'',wxText:w.text||'',feel:w.feel??null,hum:w.hum??null,alert:w.alert||'',photos:st.photos.filter(okId),comment:$('#fC').value.trim().slice(0,4000),updated:new Date().toISOString()};
-  if(o.weight==null&&!food.length&&!o.comment&&!o.mood.length&&!o.acts.length&&!o.photos.length){toast('Bitte mindestens Gewicht, Futter, Aktivität, Stimmung oder Kommentar angeben');return}
+  if(o.weight==null&&!food.length&&!o.comment&&!o.mood.length&&!o.acts.length&&!o.photos.length){toast('Bitte mindestens Gewicht, Atzung, Aktivität, Stimmung oder Kommentar angeben');return}
   const id=editId||rid('e');const removed=st.orig.filter(x=>!o.photos.includes(x));
   $('#fSave').disabled=true;
   try{await S.set('entries',id,o);dropAssets(removed);toast(editId?'Geändert':'Gespeichert');resetForm()}
@@ -484,9 +486,9 @@ function stats(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);con
    <div class="stat"><b class="${d>0?'up':d<0?'down':''}">${d==null?'–':sg(d)+' g'}</b><span>seit letzter Wiegung</span></div>
    <div class="stat"><b>${k==null?'–':sg(k,0)+' g'}</b><span>zum Kammergewicht${kp!=null?' ('+sg(kp,1)+' %)':''}</span></div>
    <div class="stat"><b>${t==null?'–':sg(t)+' g'}</b><span>zum Fluggewicht</span></div>
-   <div class="stat"><b>${fmt(wkF)} g</b><span>Futter letzte 7 Tage</span></div>`;
+   <div class="stat"><b>${fmt(wkF)} g</b><span>Atzung letzte 7 Tage</span></div>`;
   const lw=[...es].reverse().find(e=>e.temp!=null);const tt=lw?(lw.feel??lw.temp):null;const cold=lw&&(tt<=5||(lw.temp<=10&&['stark','stürmisch'].includes(lw.wind))||(lw.temp<=10&&['Regen','Schnee','Niesel'].includes(lw.prec)));
-  $('#cold').hidden=!cold;if(cold)$('#cold').textContent=`Kalt (${fmt(lw.temp,1)} °C${lw.feel!=null?', gefühlt '+fmt(lw.feel,1)+' °C':''}${lw.wind?', Wind '+lw.wind:''}${lw.prec&&lw.prec!=='trocken'?', '+lw.prec:''}): Der Vogel verbraucht mehr Energie zum Warmhalten – Gewicht genau beobachten und Futtermenge ggf. anpassen.`}
+  $('#cold').hidden=!cold;if(cold)$('#cold').textContent=`Kalt (${fmt(lw.temp,1)} °C${lw.feel!=null?', gefühlt '+fmt(lw.feel,1)+' °C':''}${lw.wind?', Wind '+lw.wind:''}${lw.prec&&lw.prec!=='trocken'?', '+lw.prec:''}): Der Vogel verbraucht mehr Energie zum Warmhalten – Gewicht genau beobachten und Atzung ggf. anpassen.`}
 function draw(){const s=$('#ch');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const b=birds.find(x=>x.id===sel);const es=birdEntries(sel).slice(-45);const ws=es.filter(e=>e.weight!=null);
   $('#figEmpty').hidden=ws.length>0;if(!ws.length){s.innerHTML='';return}
   const nar=W<520,pl=nar?40:52,pr=14,pt=18,pb=nar?26:30,fh=(H-pt-pb)*.2,ch=H-pt-pb-fh-14;
@@ -499,7 +501,7 @@ function draw(){const s=$('#ch');const W=s.clientWidth,H=s.clientHeight;if(!W||!
   if(b?.kammer)g+=ref(b.kammer,'var(--kam)','Kammergewicht','2 4');
   if(b?.target)g+=ref(b.target,'light-dark(#a87a00,var(--ac))','Fluggewicht','7 5');
   g+=es.map(e=>{const f=foodSum(e);if(!f)return'';const h=f/fmax*fh;return `<rect x="${X(e.ts)-bw/2}" y="${fb-h}" width="${bw}" height="${h}" rx="2" fill="var(--blu)" opacity=".55"/>`}).join('');
-  g+=`<text x="${pl}" y="${fb-fh-3}" font-size="11" fill="var(--mut)">Futter (max ${fmt(fmax)} g)</text>`;
+  g+=`<text x="${pl}" y="${fb-fh-3}" font-size="11" fill="var(--mut)">Atzung (max ${fmt(fmax)} g)</text>`;
   g+=`<path d="${ws.map((e,i)=>(i?'L':'M')+X(e.ts).toFixed(1)+' '+Y(e.weight).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
   g+=ws.map(e=>`<circle cx="${X(e.ts)}" cy="${Y(e.weight)}" r="${nar?3:4}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"><title>${esc(dDate(e.ts))}: ${esc(fmt(e.weight,1))} g</title></circle>`).join('');
   const lab=[es[0],es[Math.floor(es.length/2)],es.at(-1)].filter((e,i,a)=>a.indexOf(e)===i);
@@ -514,9 +516,9 @@ function list(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);cons
    const fd=(e.food||[]).map(x=>`${x.n?fmt(x.n)+'× ':''}${x.type}${x.g!=null?' '+fmt(x.g)+' g':''}`).join(', ');const ph=(e.photos||[]).filter(okId);
    return `<article class="ent"><div class="eh"><b>${e.weight!=null?fmt(e.weight,1)+' g':'ohne Wiegung'}${d!=null?` <span class="${d>0?'up':d<0?'down':''}" style="font-size:15px">${sg(d)}</span>`:''}${kp!=null?` <span class="meta" style="font:500 13px Inter,sans-serif">${sg(kp,1)} % Kammer</span>`:''}</b><span class="meta">${esc(dDate(e.ts))}, ${esc(e.ts.split('T')[1]||'')}${e.wtime?' · '+esc(e.wtime):''}</span></div>
    ${actsOf(e).length?`<div class="tags">${actsOf(e).map(a=>`<span class="tag act">${esc(a)}</span>`).join('')}</div>`:''}
-   ${fd?`<div class="meta">Futter: ${esc(fd)}${f?` (gesamt ${fmt(f)} g)`:''}</div>`:''}
+   ${fd?`<div class="meta">Atzung: ${esc(fd)}${f?` (gesamt ${fmt(f)} g)`:''}</div>`:''}
    ${wx?`<div class="meta">${esc(wx)}${e.alert?' · ⚠ '+esc(e.alert):''}</div>`:''}
-   ${e.mood&&e.mood.length?`<div class="tags">${e.mood.map(m=>`<span class="tag${neg.includes(m)?' neg':''}">${esc(m)}</span>`).join('')}</div>`:''}
+   ${moodOf(e).length?`<div class="tags">${moodOf(e).map(m=>`<span class="tag${neg.includes(m)?' neg':''}">${esc(m)}</span>`).join('')}</div>`:''}
    ${ph.length?`<div class="eimg">${ph.map(id=>pimg(id,'','Foto')).join('')}</div>`:''}
    ${e.comment?`<div class="cm">${esc(e.comment)}</div>`:''}
    <div class="eact"><button class="lnk" data-ed="${esc(e.id)}">Bearbeiten</button><button class="lnk" data-del="${esc(e.id)}" style="color:var(--warn)">Löschen</button></div></article>`}).join('')}
@@ -530,11 +532,11 @@ function render(){if(pendingSel&&birds.some(b=>b.id===pendingSel)){sel=pendingSe
 
 /* ---------- CSV Export ---------- */
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const n=v=>v==null||v===''?'':String(v).replace('.',',');const r1=v=>v==null?null:Math.round(v*10)/10;
-  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Flugtag','Futter_gesamt_g','Futter_Stueck','Futter_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Revier','Fotos_Anzahl','Kommentar'];
+  const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Flugtag_Wetter','Flugtag_Motivation','Flugtag_Stimmung','Atzung_gesamt_g','Atzung_Stueck','Atzung_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Revier','Fotos_Anzahl','Kommentar'];
   const rows=[H.join(';')];const byB={};for(const e of [...entries].sort((a,b)=>a.ts<b.ts?-1:1))(byB[e.birdId]=byB[e.birdId]||[]).push(e);
   for(const id in byB){const b=birds.find(x=>x.id===id)||{name:'(gelöscht)',species:''};let p=null;for(const e of byB[id]){const d=e.weight!=null&&p!=null?r1(e.weight-p):null;if(e.weight!=null)p=e.weight;const [dt,tm]=e.ts.split('T');
     rows.push([q(b.name),q(b.species),q(b.sex),q(dt),q(tm||''),q(e.wtime),n(e.weight),n(d),n(b.kammer),n(e.weight!=null&&b.kammer?r1(e.weight-b.kammer):null),n(r1(e.weight!=null&&b.kammer?e.weight/b.kammer*100:null)),n(b.target),n(e.weight!=null&&b.target?r1(e.weight-b.target):null),
-      q(actsOf(e).join(', ')),q(RS[(flights.find(f=>f.date===dt)||{}).rating]||''),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q((e.mood||[]).join(', ')),
+      q(actsOf(e).join(', ')),...(()=>{const f=flights.find(x=>x.id===flightKey(dt,e.revier||''))||flights.find(x=>x.date===dt&&(x.by||{})[e.birdId])||flights.find(x=>x.date===dt)||{},br=(f.by||{})[e.birdId]||{};return[q(RS[f.rating]||''),q(MOT[br.m]||''),q(STI[br.s]||'')]})(),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q(moodOf(e).join(', ')),
       n(e.temp),n(e.feel),n(e.hum),q(e.wind),q(e.prec),q(e.sky),q(e.wxText),q(e.alert),q(e.wxSrc),q(e.place),q((reviere.find(r=>r.id===e.revier)||{}).name||''),n((e.photos||[]).length||null),q((e.comment||'').replace(/\r?\n/g,' '))].join(';'))}}
   return '﻿'+rows.join('\r\n')}
 $('#bExport').onclick=()=>{if(!entries.length){toast('Noch keine Einträge zum Exportieren');return}exportFile(`birdy-${nowLocal().slice(0,10)}.csv`,csv())};
@@ -549,14 +551,15 @@ $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#csvT
 /* ---------- CSV Import (z. B. Daten aus der Claude-Version übernehmen) ---------- */
 function parseCSV(t){t=t.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===';'){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 async function importCSV(text){const rows=parseCSV(text);const h=(rows.shift()||[]).map(x=>x.trim());const ix=k=>h.indexOf(k);if(ix('Vogel')<0||ix('Datum')<0)throw{code:'format'};
-  const v=(r,k)=>{const i=ix(k);return i<0?'':String(r[i]??'').trim()},nm=(r,k)=>num(v(r,k)),sp=(r,k)=>v(r,k).split(',').map(s=>s.trim()).filter(Boolean);
+  const ALT={Atzung_Details:'Futter_Details',Atzung_gesamt_g:'Futter_gesamt_g',Atzung_Stueck:'Futter_Stueck'};
+  const v=(r,k)=>{let i=ix(k);if(i<0&&ALT[k])i=ix(ALT[k]);return i<0?'':String(r[i]??'').trim()},nm=(r,k)=>num(v(r,k)),sp=(r,k)=>v(r,k).split(',').map(s=>s.trim()).filter(Boolean);
   let nb=0,ne=0,sk=0;const known=new Set(entries.map(e=>e.birdId+'|'+e.ts+'|'+e.weight));
   for(const r of rows){const name=v(r,'Vogel');if(!name||r.length<4)continue;
     let b=birds.find(x=>x.name===name&&(x.species||'')===v(r,'Art'));
     if(!b){const id=rid('b');const o={name,species:v(r,'Art'),sex:v(r,'Geschlecht'),kammer:nm(r,'Kammergewicht_g'),target:nm(r,'Fluggewicht_g'),photo:null,created:new Date().toISOString()};await S.set('birds',id,o);b={...o,id};birds.push(b);nb++}
     const ts=v(r,'Datum')+'T'+(v(r,'Uhrzeit')||'12:00');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(ts)){sk++;continue}
     const weight=nm(r,'Gewicht_g');const key=b.id+'|'+ts+'|'+weight;if(known.has(key)){sk++;continue}known.add(key);
-    const food=v(r,'Futter_Details').split('|').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)(?:\s+([\d.,]+)g)?(?:\s+x(\d+))?$/);return{type:(m&&m[1]||s).trim(),g:m&&m[2]?num(m[2]):null,n:m&&m[3]?+m[3]:null}});
+    const food=v(r,'Atzung_Details').split('|').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)(?:\s+([\d.,]+)g)?(?:\s+x(\d+))?$/);return{type:(m&&m[1]||s).trim(),g:m&&m[2]?num(m[2]):null,n:m&&m[3]?+m[3]:null}});
     const acts=sp(r,'Aktivitaet').length?sp(r,'Aktivitaet'):[];
     const o={birdId:b.id,ts,weight,wtime:v(r,'Wiegezeitpunkt'),acts,food,mood:sp(r,'Stimmung'),temp:nm(r,'Temperatur_C'),feel:nm(r,'Gefuehlt_C'),hum:nm(r,'Luftfeuchte_pct'),wind:v(r,'Wind'),prec:v(r,'Niederschlag'),sky:v(r,'Himmel'),wxText:v(r,'Wetterlage'),alert:v(r,'Wetterwarnung'),wxSrc:v(r,'Wetterquelle'),place:v(r,'Ort'),wxAt:'',photos:[],comment:v(r,'Kommentar').slice(0,4000),updated:new Date().toISOString()};
     await S.set('entries',rid('e'),o);ne++}
@@ -569,6 +572,7 @@ $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 let flights=[],reviere=[],sights=[],cur='',fcs={},fcBusy={},sgOpen=false,sgSp=new Set(),sgAm=2,revEdit=null,revPlaces=[],revPick=null,revWild=new Set();
 try{cur=localStorage.getItem('birdy.rev')||''}catch{}
 const RL={g:'Fliegen gut',s:'Fliegen schwer',x:'Nicht möglich'},RS={g:'gut',s:'schwer',x:'nicht möglich'},VAL={g:0,s:1,x:2};
+const MOT={h:'hoch',m:'mittel',l:'gering'},STI={g:'gut',m:'mittel',b:'schlecht'},MCL={h:'g',m:'s',l:'x'},SCL={g:'g',m:'s',b:'x'};
 const worse=(a,b)=>VAL[a]>=VAL[b]?a:b;
 const BFT=['Windstille','leiser Zug','leichte Brise','schwache Brise','mäßige Brise','frische Brise','starker Wind','steifer Wind','stürmischer Wind','Sturm','schwerer Sturm','orkanartiger Sturm','Orkan'];
 const bft=w=>{const t=[1,6,12,20,29,39,50,62,75,89,103,118];let b=0;while(b<t.length&&w>=t[b])b++;return b};
@@ -725,10 +729,13 @@ function predict(w){const rated=flights.filter(f=>VAL[f.rating]!=null&&f.wx);let
   if(isFalcon()){const a=aloftDay(w);if(a&&VAL[a]>VAL[o.c])o={c:a,why:o.why+' · Höhenwetter für Falken ungünstig'}}
   return o}
 function learnText(){const r=flights.filter(f=>VAL[f.rating]!=null&&f.wx);
-  if(!r.length)return'Bewerte nach dem Training, wie das Fliegen war. Ab 4 Bewertungen schätzt Birdy neue Tage nach deinen Erfahrungen ein.';
-  const g=r.filter(f=>f.rating==='g'),x=r.filter(f=>f.rating==='x'),mx=(a,k)=>Math.max(...a.map(f=>f.wx[k]||0)),mn=(a,k)=>Math.min(...a.map(f=>f.wx[k]||0)),out=[`${r.length} bewertete Tage.`];
+  if(!r.length&&!flights.length)return'Bewerte nach dem Training Wetter, Motivation und Stimmung. Ab 4 Wetter-Bewertungen schätzt Birdy neue Tage nach deinen Erfahrungen ein.';
+  const g=r.filter(f=>f.rating==='g'),x=r.filter(f=>f.rating==='x'),mx=(a,k)=>Math.max(...a.map(f=>f.wx[k]||0)),mn=(a,k)=>Math.min(...a.map(f=>f.wx[k]||0)),out=r.length?[`${r.length} ${r.length===1?'Tag':'Tage'} mit Wetter-Bewertung.`]:[];
   if(g.length)out.push(`Gut geflogen bis Wind ${fmt(mx(g,'wind'))} km/h, Böen ${fmt(mx(g,'gust'))} km/h, Niederschlag ${fmt(mx(g,'precip'),1)} mm.`);
   if(x.length)out.push(`Nicht möglich war es ab Wind ${fmt(mn(x,'wind'))} km/h bzw. Niederschlag ${fmt(mn(x,'precip'),1)} mm.`);
+  const b=curBird();if(b){const grp={h:[],m:[],l:[]};for(const f of flights){const m=(f.by||{})[b.id]?.m;if(!m)continue;const ws=entries.filter(e=>e.birdId===b.id&&e.ts.slice(0,10)===f.date&&e.weight!=null);if(ws.length)grp[m].push(ws[ws.length-1].weight)}
+    const pa=Object.keys(grp).filter(k=>grp[k].length).map(k=>`${{h:'hohe',m:'mittlere',l:'geringe'}[k]} Motivation bei Ø ${fmt(grp[k].reduce((a,x)=>a+x,0)/grp[k].length)} g (${grp[k].length} ${grp[k].length===1?'Tag':'Tage'})`);
+    if(pa.length)out.push(`${b.name}: ${pa.join(', ')}.`)}
   return out.join(' ')}
 const flightKey=(date,id)=>id?date+'_'+id:date;
 const flightOf=(date,id)=>flights.find(f=>f.id===flightKey(date,id))||(!id?flights.find(f=>f.date===date&&!f.revier):null);
@@ -745,6 +752,12 @@ function rankBlock(){const L=allLocs();if(L.length<2)return'';const fc0=fcOf(L[0
 /* ---------- Darstellung ---------- */
 function revTabs(){const L=allLocs(),c=curLoc();$('#revTabs').innerHTML=L.map(l=>`<button type="button" class="chip" data-rev="${esc(l.id)}" aria-pressed="${l.id===c.id}">${esc(l.id?l.name:'Heimatort')}</button>`).join('')+`<button type="button" class="chip add" id="revAdd">+ Revier</button>`;
   const r=c.id?reviere.find(x=>x.id===c.id):null;$('#revInfo').innerHTML=r?`${esc(r.name)}${r.place?' · '+esc(r.place):''}${(r.wild||[]).length?' · Wild: '+esc(r.wild.filter(k=>WILD[k]).map(k=>WILD[k].n).join(', ')):''}${r.note?' · '+esc(r.note):''} <button type="button" class="lnk" id="revEdit">bearbeiten</button>`:''}
+function rateBlock(w,l,f){const b=curBird(),by=(f.by||{})[b?.id]||{},d=esc(w.date);
+  const row=(lab,k,vals,cur,cls)=>`<div class="rrow"><span>${lab}</span><div class="rate">${Object.keys(vals).map(v=>`<button type="button" class="${cls(v)}" data-day="${d}" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}">${vals[v]}</button>`).join('')}</div></div>`;
+  return`<div class="rateg"><span class="rl">Wie war das Fliegen${l.id?' in '+esc(l.name):''}?</span>
+    ${row('Wetter','r',RS,f.rating||'',v=>v)}
+    ${b?row('Motivation','m',MOT,by.m||'',v=>MCL[v])+row('Stimmung','s',STI,by.s||'',v=>SCL[v]):''}
+    <span class="rl">${b?`Motivation und Stimmung gelten für ${esc(b.name)}. `:''}Nur die Wetter-Bewertung lernt fürs Flugwetter.</span></div>`}
 function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;if(!m||!S)return;
   const b=curBird();$('#fcFor').textContent=b?`Bewertung für ${b.name} · ${styleOf(b)==='anwarten'?'Anwarten (Falke) – mit Höhenwetter':'Ansitz/bodennah – Bodenwetter'}`:'';
   const L=allLocs();revTabs();
@@ -753,7 +766,7 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
   $('#rank').innerHTML=rankBlock();
   if(!f||!f.days.length){box.innerHTML=`<p class="note" style="margin:0">${fcBusy[locKey(l)]?'Vorhersage wird geladen …':'Vorhersage gerade nicht verfügbar.'}</p>`;$('#fcLearn').textContent=learnText();return}
   const falcon=isFalcon();
-  box.innerHTML=f.days.map(w=>{const p=predict(w),r=(flightOf(w.date,l.id)||{}).rating||'',bf=bft(w.wind||0);
+  box.innerHTML=f.days.map(w=>{const p=predict(w),r=flightOf(w.date,l.id)||{},bf=bft(w.wind||0);
     const hiP=(w.precip||0)>=2||(w.pprob||0)>=60,hiW=(w.wind||0)>=25||(w.gust||0)>=45;
     return `<article class="day ${p.c}" aria-label="${esc(dayName(w.date))}: ${esc(RL[p.c])}">
      <div class="dh"><b>${esc(dayName(w.date))}<small>${esc(dDate(w.date))}${w.text?' · '+esc(w.text):''}</small></b><span class="badge ${p.c}">${RL[p.c]}</span></div>
@@ -765,12 +778,18 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
      ${slotTable(w)}
      ${falcon?aloftBlock(w):''}
      <p class="why">${esc(p.why)}${(w.slots||[]).some(Boolean)?' · ★ ruhigste Tageszeit':''}</p>
-     <div><span class="rl">Wie war das Fliegen${l.id?' in '+esc(l.name):''}?</span><div class="rate">${['g','s','x'].map(c=>`<button type="button" class="${c}" data-day="${esc(w.date)}" data-r="${c}" aria-pressed="${r===c}">${RS[c]}</button>`).join('')}</div></div></article>`}).join('');
+     ${rateBlock(w,l,r)}</article>`}).join('');
   $('#fcLearn').textContent=learnText()}
 $('#fcDays').addEventListener('click',async e=>{if(e.target.closest('#fcSet')){placeFor='fc';$('#placeBox').hidden=false;$('#placeBox').scrollIntoView({block:'center'});$('#placeQ').focus();return}
-  const b=e.target.closest('[data-r]');const l=curLoc(),f=fcOf(l);if(!b||!S||!f)return;const w=f.days.find(d=>d.date===b.dataset.day);if(!w)return;const id=flightKey(w.date,l.id),old=flights.find(x=>x.id===id);
-  try{if(old&&old.rating===b.dataset.r){await S.del('flugtage',id);toast('Bewertung entfernt')}
-    else{await S.set('flugtage',id,{date:w.date,revier:l.id||'',rating:b.dataset.r,bird:sel||'',wx:{precip:w.precip,pprob:w.pprob,wind:w.wind,gust:w.gust,tmax:w.tmax,tmin:w.tmin,feel:w.feel,text:w.text},place:l.id?l.name:(cfg.place||''),updated:new Date().toISOString()});toast(`${dayName(w.date)}: ${RS[b.dataset.r]} gespeichert`)}}
+  const b=e.target.closest('[data-k]');const l=curLoc(),f=fcOf(l);if(!b||!S||!f)return;const w=f.days.find(d=>d.date===b.dataset.day);if(!w)return;
+  const id=flightKey(w.date,l.id),old=flights.find(x=>x.id===id),k=b.dataset.k,v=b.dataset.v;
+  const o={date:w.date,revier:l.id||'',rating:old?.rating||'',by:{...(old?.by||{})},bird:old?.bird||'',wx:{precip:w.precip,pprob:w.pprob,wind:w.wind,gust:w.gust,tmax:w.tmax,tmin:w.tmin,feel:w.feel,text:w.text},place:l.id?l.name:(cfg.place||''),updated:new Date().toISOString()};
+  let msg;
+  if(k==='r'){o.rating=o.rating===v?'':v;msg=o.rating?`Wetter ${RS[o.rating]}`:'Wetter-Bewertung entfernt'}
+  else{const bd=curBird();if(!bd){toast('Bitte zuerst einen Vogel anlegen');return}const cur={...(o.by[bd.id]||{})};cur[k]=cur[k]===v?'':v;o.by[bd.id]=cur;o.bird=bd.id;
+    msg=`${bd.name}: ${k==='m'?'Motivation '+(MOT[cur.m]||'entfernt'):'Stimmung '+(STI[cur.s]||'entfernt')}`}
+  const empty=!o.rating&&!Object.values(o.by).some(x=>x&&(x.m||x.s));
+  try{if(empty)await S.del('flugtage',id);else await S.set('flugtage',id,o);toast(`${dayName(w.date)}: ${msg}`)}
   catch{toast('Speichern fehlgeschlagen')}});
 $('#fcRe').onclick=()=>loadFc(true);
 $('#revTabs').addEventListener('click',e=>{if(e.target.closest('#revAdd')){openRev(null);return}const c=e.target.closest('[data-rev]');if(!c)return;cur=c.dataset.rev;try{localStorage.setItem('birdy.rev',cur)}catch{}renderFc();loadFc()});
