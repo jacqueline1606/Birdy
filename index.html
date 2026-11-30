@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greifvogel-Tagebuch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Bitter,Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
-header{background:var(--um);color:#f6efe6;padding:18px max(4vw,16px) 0}
+header{background:var(--um);color:#f6efe6;padding:max(18px,calc(env(safe-area-inset-top) + 10px)) max(4vw,16px) 0}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
 h1{font-size:clamp(24px,4vw,34px)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:16px 0 0;scrollbar-width:none}
@@ -92,6 +92,11 @@ dialog::backdrop{background:#000a}
 .note{font-size:13px;color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--um);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
+#upd{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#upd a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+.fr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.fr a{color:var(--blu);font-weight:600}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -108,6 +113,7 @@ dialog::backdrop{background:#000a}
 </header>
 
 <main>
+  <p class="hint" id="upd" hidden></p>
   <section id="overview">
     <div class="bird" id="bird"></div>
     <div class="stats" id="stats"></div>
@@ -137,6 +143,7 @@ dialog::backdrop{background:#000a}
       <div class="wxbar">
         <button type="button" class="btn" id="wxBtn">Aktuelles Wetter abrufen</button>
         <button type="button" class="lnk" id="copyW">vom letzten Eintrag</button>
+        <button type="button" class="lnk" id="placeChg" hidden>Ort ändern</button>
       </div>
       <div id="placeBox" hidden>
         <div class="row" style="grid-template-columns:minmax(0,1fr) auto;margin-top:8px"><input id="placeQ" placeholder="Ort oder PLZ deiner Voliere" aria-label="Ort"><button type="button" class="btn" id="placeGo">Suchen</button></div>
@@ -170,6 +177,15 @@ dialog::backdrop{background:#000a}
       <div class="acts"><button class="btn" id="csvCopy" type="button">Kopieren</button></div>
     </div>
   </section>
+
+  <footer>
+    <div class="fr">
+      <label class="btn file" id="impL"><input id="imp" type="file" accept=".csv,text/csv,text/plain">CSV importieren</label>
+      <span class="note" id="ver"></span>
+      <a id="relLink" href="https://github.com/jacqueline1606/Birdy/releases/latest" hidden>Updates auf GitHub</a>
+    </div>
+    <p class="note" id="foot"></p>
+  </footer>
 </main>
 
 <dialog id="dlg">
@@ -204,8 +220,11 @@ dialog::backdrop{background:#000a}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(id);
-const blob=id=>'/_blob/'+id;
+const okId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{6,64}$/.test(id);
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const CP=NATIVE?(window.Capacitor.Plugins||{}):{};
+const INCLAUDE=!NATIVE&&!!(window.claude&&window.claude.use);
+const REPO='jacqueline1606/Birdy';
 const FOOD=['Küken','Maus','Ratte','Wachtel','Taube','Kaninchen/Hase','Rind/Herz','Sonstiges'];
 const G={
   wtime:{l:['morgens','vor dem Flug','nach dem Flug','abends']},
@@ -215,47 +234,76 @@ const G={
   prec:{l:['trocken','Nebel','Niesel','Regen','Schnee','Frost/Glätte']},
   sky:{l:['sonnig','heiter','bewölkt','bedeckt']}
 };
-let db=null,dl=null,as=null,mcp=null,birds=[],entries=[],sel=null,editId=null,live=false,bEdit=null,delArm=false,cfg={},bPhoto=null;
-let st;
-const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+let S=null,dl=null,as=null,mcp=null,birds=[],entries=[],sel=null,editId=null,bEdit=null,delArm=false,cfg={},bPhoto=null,places=[],st;
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null?'–':n.toLocaleString('de-DE',{maximumFractionDigits:d});
 const sg=(v,d=1)=>v==null?'':(v>0?'+':v<0?'−':'±')+fmt(Math.abs(v),d);
 const pad=n=>String(n).padStart(2,'0');
+const rid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const dDate=ts=>{const [d]=ts.split('T');const [y,m,da]=d.split('-');return `${da}.${m}.${y}`};
 const dShort=ts=>{const [d]=ts.split('T');const [,m,da]=d.split('-');return `${da}.${m}.`};
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 const foodSum=e=>(e.food||[]).reduce((a,f)=>a+(num(f.g)||0),0);
 const actsOf=e=>Array.isArray(e.acts)?e.acts:(e.act?[e.act]:[]);
 const birdEntries=id=>entries.filter(e=>e.birdId===id).sort((a,b)=>a.ts<b.ts?-1:1);
 const pctK=(w,b)=>w!=null&&b?.kammer?(w-b.kammer)/b.kammer*100:null;
 
-/* ---------- photos ---------- */
+/* ---------- Speicher: Claude (db) oder Gerät (IndexedDB) ---------- */
+function claudeStore(db,fail){return{local:false,
+  sub(n,cb){db.collection(n).onSnapshot(s=>cb(s.docs.map(x=>({...x.data(),id:x.id})),!s.metadata.fromCache),n==='settings'?()=>{}:fail)},
+  set:(n,id,o)=>db.collection(n).doc(id).set(o),del:(n,id)=>db.collection(n).doc(id).delete()}}
+async function localStore(){let d=null;
+  try{d=await new Promise((res,rej)=>{const r=indexedDB.open('birdy',1);r.onupgradeneeded=()=>{for(const n of ['birds','entries','settings','photos'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{d=null}
+  const mem={birds:new Map(),entries:new Map(),settings:new Map(),photos:new Map()},L={};
+  const tx=(n,mode,fn)=>new Promise((res,rej)=>{const t=d.transaction(n,mode);const q=fn(t.objectStore(n));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+  const all=n=>d?new Promise((res,rej)=>{const t=d.transaction(n);const s=t.objectStore(n);const k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>res(v.result.map((x,i)=>({...x,id:k.result[i]})));t.onerror=()=>rej(t.error)}):Promise.resolve([...mem[n]].map(([id,x])=>({...x,id})));
+  const emit=async n=>{if(L[n])L[n](await all(n),true)};
+  return{local:true,persistent:!!d,
+    sub(n,cb){L[n]=cb;emit(n)},
+    async set(n,id,o){if(d)await tx(n,'readwrite',s=>s.put(o,id));else mem[n].set(id,o);emit(n)},
+    async del(n,id){if(d)await tx(n,'readwrite',s=>s.delete(id));else mem[n].delete(id);emit(n)},
+    async putBlob(id,b){if(d)await tx('photos','readwrite',s=>s.put(b,id));else mem.photos.set(id,b)},
+    async getBlob(id){return d?tx('photos','readonly',s=>s.get(id)):mem.photos.get(id)},
+    async delBlob(id){if(d)await tx('photos','readwrite',s=>s.delete(id));else mem.photos.delete(id)}}}
+
+/* ---------- Fotos ---------- */
+const canPhoto=()=>!!S&&(S.local||!!as);
 async function shrink(file,max=1600){try{const bm=await createImageBitmap(file);const s=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch{return file}}
-async function upload(file){if(!as)throw{code:'not_granted'};const b=await shrink(file);const r=await as.upload(b,{type:b.type&&/^image\/(png|jpeg|gif|webp)$/.test(b.type)?b.type:'image/jpeg'});return r.id}
-const upErr=e=>toast(e?.code==='too_large'?'Foto ist zu groß':e?.code==='unsupported_type'?'Dieses Bildformat geht leider nicht – bitte JPG oder PNG':e?.code==='quota_or_state'?'Foto-Speicher ist voll':'Foto konnte nicht hochgeladen werden');
-const lb=id=>{if(!okId(id))return;$('#lbImg').src=blob(id);$('#lb').showModal()};
+async function upload(file){const b=await shrink(file);
+  if(S?.local){const id=rid('p');await S.putBlob(id,b);return id}
+  if(!as)throw{code:'not_granted'};const r=await as.upload(b,{type:/^image\/(png|jpeg|gif|webp)$/.test(b.type)?b.type:'image/jpeg'});return r.id}
+async function dropAssets(ids){for(const id of ids||[]){try{if(S?.local)await S.delBlob(id);else if(as)await as.delete(id)}catch{}}}
+const upErr=e=>toast(e?.code==='too_large'?'Foto ist zu groß':e?.code==='unsupported_type'?'Dieses Bildformat geht leider nicht – bitte JPG oder PNG':e?.code==='quota_or_state'?'Foto-Speicher ist voll':'Foto konnte nicht gespeichert werden');
+const urls=new Map();
+async function srcOf(id){if(!okId(id))return'';if(!S?.local)return'/_blob/'+id;if(urls.has(id))return urls.get(id);const b=await S.getBlob(id);if(!b)return'';const u=URL.createObjectURL(b);urls.set(id,u);return u}
+const pimg=(id,cls,alt,zoom=true)=>okId(id)?`<img data-pid="${id}"${cls?` class="${cls}"`:''} alt="${esc(alt)}"${zoom?` data-zoom="${id}"`:''}>`:'';
+function hydrate(){for(const i of document.querySelectorAll('img[data-pid]:not([data-h])')){i.dataset.h='1';srcOf(i.dataset.pid).then(u=>{if(u)i.src=u})}}
+new MutationObserver(hydrate).observe(document.body,{childList:true,subtree:true});
+const lb=async id=>{const u=await srcOf(id);if(!u)return;$('#lbImg').src=u;$('#lb').showModal()};
 $('#lb').onclick=()=>$('#lb').close();
 document.addEventListener('click',e=>{const i=e.target.closest('[data-zoom]');if(i)lb(i.dataset.zoom)});
 
-/* ---------- chips ---------- */
+/* ---------- Chips ---------- */
 function chips(){for(const k in G){const g=G[k];$('#c-'+k).innerHTML=g.l.map(v=>{const on=g.multi?st[k].has(v):st[k]===v;const neg=g.neg&&g.neg.includes(v)?' neg':'';return `<button type="button" class="chip${neg}" data-g="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}).join('')}}
 document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-g]');if(!c)return;const k=c.dataset.g,v=c.dataset.v;if(G[k].multi){st[k].has(v)?st[k].delete(v):st[k].add(v)}else st[k]=st[k]===v?'':v;if(['wind','prec','sky'].includes(k))st.wx.src='manuell';chips()});
 
-/* ---------- food rows ---------- */
-function foods(){$('#foods').innerHTML=st.food.map((f,i)=>`<div class="food"><select data-i="${i}" data-k="type" aria-label="Futterart">${FOOD.map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="g" type="number" inputmode="decimal" step="1" min="0" placeholder="Gramm" aria-label="Gramm" value="${esc(f.g)}"><input data-i="${i}" data-k="n" type="number" inputmode="numeric" step="1" min="0" placeholder="Stk." aria-label="Stück" value="${esc(f.n)}"><button type="button" class="x" data-rm="${i}" aria-label="Futter entfernen">×</button></div>`).join('')}
+/* ---------- Futter ---------- */
+function foods(){$('#foods').innerHTML=st.food.map((f,i)=>`<div class="food"><select data-i="${i}" data-k="type" aria-label="Futterart">${FOOD.concat(FOOD.includes(f.type)?[]:[f.type]).map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="g" type="number" inputmode="decimal" step="1" min="0" placeholder="Gramm" aria-label="Gramm" value="${esc(f.g)}"><input data-i="${i}" data-k="n" type="number" inputmode="numeric" step="1" min="0" placeholder="Stk." aria-label="Stück" value="${esc(f.n)}"><button type="button" class="x" data-rm="${i}" aria-label="Futter entfernen">×</button></div>`).join('')}
 $('#foods').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)st.food[+t.dataset.i][t.dataset.k]=t.value});
 $('#foods').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){st.food.splice(+b.dataset.rm,1);if(!st.food.length)st.food.push({type:'Küken',g:'',n:''});foods()}});
 $('#addFood').onclick=()=>{st.food.push({type:'Küken',g:'',n:''});foods()};
 
-/* ---------- entry photos ---------- */
-function thumbs(){$('#eThumbs').innerHTML=st.photos.filter(okId).map(id=>`<div class="th"><img src="${blob(id)}" alt="Foto" data-zoom="${id}"><button type="button" data-prm="${id}" aria-label="Foto entfernen">×</button></div>`).join('')}
+/* ---------- Eintrags-Fotos ---------- */
+function thumbs(){$('#eThumbs').innerHTML=st.photos.filter(okId).map(id=>`<div class="th">${pimg(id,'','Foto')}<button type="button" data-prm="${id}" aria-label="Foto entfernen">×</button></div>`).join('')}
 $('#eThumbs').addEventListener('click',e=>{const b=e.target.closest('[data-prm]');if(b){st.photos=st.photos.filter(x=>x!==b.dataset.prm);thumbs()}});
 $('#ePhoto').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';for(const f of files){try{const id=await upload(f);st.photos.push(id);st.newPhotos.push(id);thumbs()}catch(err){upErr(err)}}});
 
-/* ---------- form ---------- */
+/* ---------- Formular ---------- */
 const blank=()=>({wtime:'',acts:new Set(),mood:new Set(),wind:'',prec:'',sky:'',food:[{type:'Küken',g:'',n:''}],photos:[],newPhotos:[],orig:[],wx:{}});
-function wxInfo(){const w=st.wx;$('#wxInfo').textContent=w.src==='AccuWeather'?`AccuWeather · ${w.place||''} · ${w.at||''}${w.text?' · '+w.text:''}${w.feel!=null?' · gefühlt '+fmt(w.feel,1)+' °C':''}${w.hum!=null?' · Luftfeuchte '+fmt(w.hum)+' %':''}${w.alert?' · ⚠ '+w.alert:''}`:(cfg.place?`Ort: ${cfg.place} · `:'')+(mcp?'':'Automatischer Abruf in dieser Ansicht nicht verfügbar.')}
+const wxMode=()=>mcp?'aw':(!INCLAUDE?'om':null);
+function wxInfo(){const w=st.wx,m=wxMode();$('#wxBtn').hidden=!m;$('#placeChg').hidden=!m||!cfg.place;
+  $('#wxInfo').textContent=(w.src==='AccuWeather'||w.src==='Open-Meteo')?`${w.src} · ${w.place||''} · ${w.at||''}${w.text?' · '+w.text:''}${w.feel!=null?' · gefühlt '+fmt(w.feel,1)+' °C':''}${w.hum!=null?' · Luftfeuchte '+fmt(w.hum)+' %':''}${w.alert?' · ⚠ '+w.alert:''}`:(cfg.place&&m?`Ort: ${cfg.place}`:m?'':'Automatischer Wetterabruf ist in dieser Ansicht nicht verfügbar – bitte selbst eintragen.')}
 function resetForm(){editId=null;st=blank();$('#fTs').value=nowLocal();$('#fW').value='';$('#fT').value='';$('#fC').value='';$('#fTitle').textContent='Neuer Eintrag';$('#fSave').textContent='Eintrag speichern';$('#fCancel').hidden=true;chips();foods();thumbs();wxInfo()}
 function loadForm(e){resetForm();editId=e.id;st.wtime=e.wtime||'';st.acts=new Set(actsOf(e));st.mood=new Set(e.mood||[]);st.wind=e.wind||'';st.prec=e.prec||'';st.sky=e.sky||'';
   st.food=(e.food&&e.food.length?e.food:[{type:'Küken',g:'',n:''}]).map(f=>({type:f.type,g:f.g??'',n:f.n??''}));st.photos=(e.photos||[]).filter(okId);st.orig=[...st.photos];
@@ -265,44 +313,53 @@ function loadForm(e){resetForm();editId=e.id;st.wtime=e.wtime||'';st.acts=new Se
 $('#fCancel').onclick=()=>{dropAssets(st.newPhotos);resetForm()};
 $('#fT').addEventListener('input',()=>{st.wx.src='manuell'});
 $('#copyW').onclick=()=>{const last=[...entries].sort((a,b)=>a.ts<b.ts?1:-1).find(e=>e.temp!=null||e.wind||e.prec||e.sky);if(!last){toast('Noch kein Wetter erfasst');return}$('#fT').value=last.temp??'';st.wind=last.wind||'';st.prec=last.prec||'';st.sky=last.sky||'';st.wx={src:'übernommen',place:last.place||''};chips();wxInfo();toast('Wetter vom '+dDate(last.ts)+' übernommen')};
-async function dropAssets(ids){if(!as)return;for(const id of ids){try{await as.delete(id)}catch{}}}
 
-$('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sel){toast('Bitte zuerst einen Vogel anlegen');return}
+$('#f').addEventListener('submit',async e=>{e.preventDefault();if(!sel){toast('Bitte zuerst einen Vogel anlegen');return}if(!S){toast('Speicher wird noch geladen …');return}
   const food=st.food.filter(f=>num(f.g)!=null||num(f.n)!=null).map(f=>({type:f.type,g:num(f.g),n:num(f.n)}));
   const w=st.wx;const o={birdId:sel,ts:$('#fTs').value||nowLocal(),weight:num($('#fW').value),wtime:st.wtime,acts:[...st.acts],food,mood:[...st.mood],temp:num($('#fT').value),wind:st.wind,prec:st.prec,sky:st.sky,
     wxSrc:w.src||'',place:w.place||'',wxAt:w.at||'',wxText:w.text||'',feel:w.feel??null,hum:w.hum??null,alert:w.alert||'',photos:st.photos.filter(okId),comment:$('#fC').value.trim().slice(0,4000),updated:new Date().toISOString()};
   if(o.weight==null&&!food.length&&!o.comment&&!o.mood.length&&!o.acts.length&&!o.photos.length){toast('Bitte mindestens Gewicht, Futter, Aktivität, Stimmung oder Kommentar angeben');return}
-  const id=editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));const removed=st.orig.filter(x=>!o.photos.includes(x));
+  const id=editId||rid('e');const removed=st.orig.filter(x=>!o.photos.includes(x));
   $('#fSave').disabled=true;
-  try{if(db)await db.collection('entries').doc(id).set(o);else{entries=entries.filter(x=>x.id!==id);entries.push({...o,id});render()}dropAssets(removed);toast(editId?'Geändert':'Gespeichert');resetForm()}
+  try{await S.set('entries',id,o);dropAssets(removed);toast(editId?'Geändert':'Gespeichert');resetForm()}
   catch(err){toast(err&&err.code==='quota_exceeded'?'Speicher voll – bitte alte Einträge exportieren und löschen':'Speichern fehlgeschlagen')}
   $('#fSave').disabled=false});
 
-/* ---------- weather (AccuWeather) ---------- */
-function wxErr(e){const c=e?.code;toast(c==='server_not_connected'?'AccuWeather ist nicht verbunden – in claude.ai unter Einstellungen → Connectors hinzufügen':c==='needs_reauth'?'AccuWeather bitte in claude.ai neu verbinden':c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?'Bitte den Zugriff auf AccuWeather erlauben':'Wetter gerade nicht abrufbar – bitte selbst eintragen')}
-async function wxFetch(){if(!mcp){toast('Automatischer Wetterabruf ist hier nicht verfügbar – bitte selbst eintragen');return}if(!cfg.key){$('#placeBox').hidden=false;$('#placeQ').focus();return}
+/* ---------- Wetter: AccuWeather (in Claude) oder Open-Meteo (App/Browser) ---------- */
+const WMO=c=>c===0?'klar':c===1?'überwiegend klar':c===2?'teilweise bewölkt':c===3?'bedeckt':c<=48?'Nebel':c<=57?'Nieselregen':c<=67?'Regen':c<=77?'Schnee':c<=82?'Regenschauer':c<=86?'Schneeschauer':'Gewitter';
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw{code:'http'};return r.json()}
+async function searchPlaces(q){
+  if(wxMode()==='aw'){const r=await mcp.callTool('AccuWeather','widgets-search-claude',{queryParams:{query:q}});return((r.payload||{}).results||[]).filter(x=>x&&x.locationKey).slice(0,6).map(x=>({name:String(x.name),key:String(x.locationKey)}))}
+  const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=de&name='+encodeURIComponent(q));
+  return(j.results||[]).map(x=>({name:[x.name,x.admin1,x.country_code].filter(Boolean).join(', '),lat:+x.latitude,lon:+x.longitude})).filter(x=>isFinite(x.lat)&&isFinite(x.lon))}
+async function current(){
+  if(wxMode()==='aw'){const r=await mcp.callTool('AccuWeather','widgets-current-claude',{queryParams:{locationKey:String(cfg.key),unit:'metric',lang:'de'}});const p=r.payload||{},c=p.currentConditions;if(!c||typeof c.temperatureValue!=='number')throw{code:'tool_error'};
+    return{src:'AccuWeather',t:c.temperatureValue,feel:num(c.realFeelValue),hum:num(c.extended?.humidityValue),ws:num(c.extended?.windValue),cc:num(String(c.extended?.cloudCover||'').replace('%','')),text:String(c.phrase||'').slice(0,60),at:String(c.now||''),alert:(p.alerts||[]).map(a=>a&&a.name).filter(Boolean).slice(0,2).join(', ').slice(0,120)}}
+  const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m&wind_speed_unit=kmh&timezone=auto`);const c=j.current;if(!c||typeof c.temperature_2m!=='number')throw{code:'http'};
+  return{src:'Open-Meteo',t:c.temperature_2m,feel:num(c.apparent_temperature),hum:num(c.relative_humidity_2m),ws:num(c.wind_speed_10m),cc:num(c.cloud_cover),text:WMO(+c.weather_code),at:String(c.time||'').slice(11,16),alert:''}}
+const hasPlace=()=>wxMode()==='aw'?!!cfg.key:(cfg.lat!=null&&cfg.lat!==''&&isFinite(+cfg.lat));
+function wxErr(e){const c=e?.code;toast(c==='server_not_connected'?'AccuWeather ist nicht verbunden – in claude.ai unter Einstellungen → Connectors hinzufügen':c==='needs_reauth'?'AccuWeather bitte in claude.ai neu verbinden':c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?'Bitte den Zugriff auf AccuWeather erlauben':NATIVE||!INCLAUDE?'Wetter nicht abrufbar – Internetverbindung prüfen oder selbst eintragen':'Wetter gerade nicht abrufbar – bitte selbst eintragen')}
+async function wxFetch(){if(!wxMode()){toast('Automatischer Wetterabruf ist hier nicht verfügbar – bitte selbst eintragen');return}
+  if(!hasPlace()){$('#placeBox').hidden=false;$('#placeQ').focus();return}
   const b=$('#wxBtn');b.disabled=true;b.textContent='Wetter wird geladen …';
-  try{const r=await mcp.callTool('AccuWeather','widgets-current-claude',{queryParams:{locationKey:String(cfg.key),unit:'metric',lang:'de'}});const p=r.payload||{};const c=p.currentConditions;if(!c||typeof c.temperatureValue!=='number')throw{code:'tool_error'};
-    const t=c.temperatureValue,ws=num(c.extended?.windValue),cc=num(String(c.extended?.cloudCover||'').replace('%','')),ph=String(c.phrase||'');const lp=ph.toLowerCase();
-    $('#fT').value=t;st.wind=ws==null?st.wind:ws<2?'windstill':ws<12?'leicht':ws<29?'mäßig':ws<50?'stark':'stürmisch';
+  try{const w=await current();const t=w.t,lp=w.text.toLowerCase();
+    $('#fT').value=Math.round(t*10)/10;if(w.ws!=null)st.wind=w.ws<2?'windstill':w.ws<12?'leicht':w.ws<29?'mäßig':w.ws<50?'stark':'stürmisch';
     st.prec=/schnee|flock/.test(lp)?'Schnee':/niesel/.test(lp)?'Niesel':/regen|schauer|gewitter/.test(lp)?'Regen':/nebel|dunst/.test(lp)?'Nebel':t<=0?'Frost/Glätte':'trocken';
-    st.sky=cc==null?st.sky:cc<20?'sonnig':cc<50?'heiter':cc<85?'bewölkt':'bedeckt';
-    const al=(p.alerts||[]).map(a=>a&&a.name).filter(Boolean).slice(0,2).join(', ');
-    st.wx={src:'AccuWeather',place:cfg.place||'',at:String(c.now||''),text:ph.slice(0,60),feel:num(c.realFeelValue),hum:num(c.extended?.humidityValue),alert:String(al).slice(0,120)};
-    chips();wxInfo();toast('Wetter übernommen')}
+    if(w.cc!=null)st.sky=w.cc<20?'sonnig':w.cc<50?'heiter':w.cc<85?'bewölkt':'bedeckt';
+    st.wx={src:w.src,place:cfg.place||'',at:w.at,text:w.text,feel:w.feel,hum:w.hum,alert:w.alert};chips();wxInfo();toast('Wetter übernommen')}
   catch(e){wxErr(e)}b.disabled=false;b.textContent='Aktuelles Wetter abrufen'}
-async function placeSearch(){const q=$('#placeQ').value.trim();if(!q||!mcp)return;$('#places').innerHTML='<span class="note">Suche …</span>';
-  try{const r=await mcp.callTool('AccuWeather','widgets-search-claude',{queryParams:{query:q}});const l=((r.payload||{}).results||[]).filter(x=>x&&x.locationKey).slice(0,6);
-    $('#places').innerHTML=l.length?l.map(x=>`<button type="button" class="chip" data-key="${esc(x.locationKey)}" data-name="${esc(x.name)}">${esc(x.name)}</button>`).join(''):'<span class="note">Kein Ort gefunden.</span>'}
+async function placeSearch(){const q=$('#placeQ').value.trim();if(!q||!wxMode())return;$('#places').innerHTML='<span class="note">Suche …</span>';
+  try{places=await searchPlaces(q);$('#places').innerHTML=places.length?places.map((x,i)=>`<button type="button" class="chip" data-pl="${i}">${esc(x.name)}</button>`).join(''):'<span class="note">Kein Ort gefunden.</span>'}
   catch(e){$('#places').innerHTML='';wxErr(e)}}
 $('#placeGo').onclick=placeSearch;$('#placeQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();placeSearch()}});
-$('#places').addEventListener('click',async e=>{const c=e.target.closest('[data-key]');if(!c)return;cfg={place:c.dataset.name,key:c.dataset.key};$('#placeBox').hidden=true;$('#places').innerHTML='';
-  try{if(db)await db.doc('settings/main').set(cfg)}catch{}wxFetch()});
+$('#places').addEventListener('click',async e=>{const c=e.target.closest('[data-pl]');if(!c)return;const p=places[+c.dataset.pl];if(!p)return;
+  cfg=wxMode()==='aw'?{...cfg,place:p.name,key:p.key}:{...cfg,place:p.name,lat:p.lat,lon:p.lon};$('#placeBox').hidden=true;$('#places').innerHTML='';
+  try{await S?.set('settings','main',cfg)}catch{}wxInfo();wxFetch()});
+$('#placeChg').onclick=()=>{$('#placeBox').hidden=false;$('#placeQ').value='';$('#placeQ').focus()};
 $('#wxBtn').onclick=wxFetch;
-$('#wxInfo').addEventListener('click',()=>{});
 
-/* ---------- birds ---------- */
-function bPrev(){const has=okId(bPhoto);$('#bImg').hidden=!has;$('#bImgPh').hidden=has;if(has)$('#bImg').src=blob(bPhoto);$('#bPhotoRm').hidden=!has;$('#bPhotoL').hidden=!as;
+/* ---------- Vögel ---------- */
+async function bPrev(){const has=okId(bPhoto);$('#bImg').hidden=!has;$('#bImgPh').hidden=has;if(has)$('#bImg').src=await srcOf(bPhoto);$('#bPhotoRm').hidden=!has;$('#bPhotoL').hidden=!canPhoto();
   const k=num($('#bKg').value),f=num($('#bTg').value);$('#bPct').textContent=k&&f?`Fluggewicht liegt ${fmt(Math.abs((f-k)/k*100),1)} % ${f<k?'unter':'über'} dem Kammergewicht (${sg(f-k,0)} g).`:'Kammergewicht = Gewicht in der Mauser/Kammer, Grundlage fürs Gewichtsmanagement.'}
 function openBird(b){bEdit=b||null;delArm=false;bPhoto=b?.photo||null;$('#bTitle').textContent=b?'Vogel bearbeiten':'Vogel anlegen';$('#bName').value=b?.name||'';$('#bSp').value=b?.species||'';$('#bKg').value=b?.kammer??'';$('#bTg').value=b?.target??'';$('#bSex').value=b?.sex||'';$('#bDel').hidden=!b;$('#bDel').textContent='Vogel löschen';$('#bDelNote').hidden=true;$('#bImgPh').textContent=(b?.name||'?')[0].toUpperCase();bPrev();$('#dlg').showModal()}
 $('#bKg').addEventListener('input',bPrev);$('#bTg').addEventListener('input',bPrev);
@@ -311,18 +368,18 @@ $('#bPhotoRm').onclick=()=>{bPhoto=null;bPrev()};
 $('#bImg').onclick=()=>lb(bPhoto);
 $('#bNewBird').onclick=()=>openBird();
 $('#bCancel').onclick=()=>{if(bPhoto&&bPhoto!==bEdit?.photo)dropAssets([bPhoto]);$('#dlg').close()};
-$('#bf').addEventListener('submit',async e=>{e.preventDefault();const name=$('#bName').value.trim();if(!name)return;const id=bEdit?.id||('b'+Date.now().toString(36));
+$('#bf').addEventListener('submit',async e=>{e.preventDefault();const name=$('#bName').value.trim();if(!name||!S)return;const id=bEdit?.id||rid('b');
   const o={name,species:$('#bSp').value.trim(),kammer:num($('#bKg').value),target:num($('#bTg').value),sex:$('#bSex').value,photo:okId(bPhoto)?bPhoto:null,created:bEdit?.created||new Date().toISOString()};
-  try{if(db)await db.collection('birds').doc(id).set(o);else{birds=birds.filter(x=>x.id!==id);birds.push({...o,id})}if(bEdit?.photo&&bEdit.photo!==o.photo)dropAssets([bEdit.photo]);sel=id;$('#dlg').close();render()}catch{toast('Speichern fehlgeschlagen')}});
-$('#bDel').onclick=async()=>{if(!delArm){delArm=true;$('#bDelNote').hidden=false;$('#bDel').textContent='Wirklich löschen';return}const id=bEdit.id;try{if(db)await db.collection('birds').doc(id).delete();else birds=birds.filter(x=>x.id!==id);sel=null;$('#dlg').close();render()}catch{toast('Löschen fehlgeschlagen')}};
+  try{await S.set('birds',id,o);if(bEdit?.photo&&bEdit.photo!==o.photo)dropAssets([bEdit.photo]);sel=id;$('#dlg').close();render()}catch{toast('Speichern fehlgeschlagen')}});
+$('#bDel').onclick=async()=>{if(!delArm){delArm=true;$('#bDelNote').hidden=false;$('#bDel').textContent='Wirklich löschen';return}try{await S.del('birds',bEdit.id);sel=null;$('#dlg').close();render()}catch{toast('Löschen fehlgeschlagen')}};
 
-function tabs(){$('#tabs').innerHTML=birds.map(b=>`<button class="tab" role="tab" data-b="${esc(b.id)}" aria-selected="${b.id===sel}">${okId(b.photo)?`<img class="av" src="${blob(b.photo)}" alt="">`:`<span class="av">${esc((b.name||'?')[0].toUpperCase())}</span>`}<span>${esc(b.name)}<small>${esc(b.species||'')}</small></span></button>`).join('')}
+function tabs(){$('#tabs').innerHTML=birds.map(b=>`<button class="tab" role="tab" data-b="${esc(b.id)}" aria-selected="${b.id===sel}">${okId(b.photo)?pimg(b.photo,'av','',false):`<span class="av">${esc((b.name||'?')[0].toUpperCase())}</span>`}<span>${esc(b.name)}<small>${esc(b.species||'')}</small></span></button>`).join('')}
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;sel=t.dataset.b;render()});
 
-/* ---------- overview ---------- */
+/* ---------- Übersicht ---------- */
 function head(){const b=birds.find(x=>x.id===sel);if(!b){$('#bird').innerHTML='';return}
   const meta=[b.species,b.sex,b.kammer?'Kammergewicht '+fmt(b.kammer)+' g':'',b.target?'Fluggewicht '+fmt(b.target)+' g':''].filter(Boolean).join(' · ');
-  $('#bird').innerHTML=`${okId(b.photo)?`<img class="portrait" src="${blob(b.photo)}" alt="Foto von ${esc(b.name)}" data-zoom="${b.photo}">`:`<button type="button" class="portrait ph" id="addPh" title="Foto hinzufügen">${esc((b.name||'?')[0].toUpperCase())}</button>`}
+  $('#bird').innerHTML=`${okId(b.photo)?pimg(b.photo,'portrait','Foto von '+b.name):`<button type="button" class="portrait ph" id="addPh" title="Foto hinzufügen">${esc((b.name||'?')[0].toUpperCase())}</button>`}
    <div><h2>${esc(b.name)}</h2><p>${esc(meta)}</p><button type="button" class="lnk" id="editB">Vogel bearbeiten${b.kammer?'':' · Kammergewicht eintragen'}</button></div>`}
 $('#bird').addEventListener('click',e=>{if(e.target.closest('#editB,#addPh'))openBird(birds.find(b=>b.id===sel))});
 function stats(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);const ws=es.filter(e=>e.weight!=null);const last=ws.at(-1),prev=ws.at(-2);
@@ -366,17 +423,17 @@ function list(){const b=birds.find(x=>x.id===sel);const es=birdEntries(sel);cons
    ${fd?`<div class="meta">Futter: ${esc(fd)}${f?` (gesamt ${fmt(f)} g)`:''}</div>`:''}
    ${wx?`<div class="meta">${esc(wx)}${e.alert?' · ⚠ '+esc(e.alert):''}</div>`:''}
    ${e.mood&&e.mood.length?`<div class="tags">${e.mood.map(m=>`<span class="tag${neg.includes(m)?' neg':''}">${esc(m)}</span>`).join('')}</div>`:''}
-   ${ph.length?`<div class="eimg">${ph.map(id=>`<img src="${blob(id)}" alt="Foto" loading="lazy" data-zoom="${id}">`).join('')}</div>`:''}
+   ${ph.length?`<div class="eimg">${ph.map(id=>pimg(id,'','Foto')).join('')}</div>`:''}
    ${e.comment?`<div class="cm">${esc(e.comment)}</div>`:''}
    <div class="eact"><button class="lnk" data-ed="${esc(e.id)}">Bearbeiten</button><button class="lnk" data-del="${esc(e.id)}" style="color:var(--warn)">Löschen</button></div></article>`}).join('')}
 $('#list').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]'),de=e.target.closest('[data-del]');
   if(ed){const x=entries.find(y=>y.id===ed.dataset.ed);if(x)loadForm(x)}
   if(de){if(de.dataset.arm!=='1'){de.dataset.arm='1';de.textContent='Wirklich löschen?';setTimeout(()=>{if(de.isConnected){de.dataset.arm='';de.textContent='Löschen'}},4000);return}
-    const id=de.dataset.del;const x=entries.find(y=>y.id===id);try{if(db)await db.collection('entries').doc(id).delete();else{entries=entries.filter(y=>y.id!==id);render()}dropAssets((x?.photos||[]).filter(okId));toast('Gelöscht')}catch{toast('Löschen fehlgeschlagen')}}});
+    const id=de.dataset.del;const x=entries.find(y=>y.id===id);try{await S.del('entries',id);dropAssets((x?.photos||[]).filter(okId));toast('Gelöscht')}catch{toast('Löschen fehlgeschlagen')}}});
 
-function render(){if(!sel||!birds.some(b=>b.id===sel))sel=birds[0]?.id||null;tabs();head();stats();draw();list();$('#formBox').style.opacity=sel?1:.55;$('#ePhotoL').hidden=!as}
+function render(){if(!sel||!birds.some(b=>b.id===sel))sel=birds[0]?.id||null;tabs();head();stats();draw();list();$('#formBox').style.opacity=sel?1:.55;$('#ePhotoL').hidden=!canPhoto();$('#impL').hidden=!S}
 
-/* ---------- CSV ---------- */
+/* ---------- CSV Export ---------- */
 function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const n=v=>v==null||v===''?'':String(v).replace('.',',');const r1=v=>v==null?null:Math.round(v*10)/10;
   const H=['Vogel','Art','Geschlecht','Datum','Uhrzeit','Wiegezeitpunkt','Gewicht_g','Diff_zur_letzten_Wiegung_g','Kammergewicht_g','Diff_zum_Kammergewicht_g','Prozent_vom_Kammergewicht','Fluggewicht_g','Diff_zum_Fluggewicht_g','Aktivitaet','Futter_gesamt_g','Futter_Stueck','Futter_Details','Stimmung','Temperatur_C','Gefuehlt_C','Luftfeuchte_pct','Wind','Niederschlag','Himmel','Wetterlage','Wetterwarnung','Wetterquelle','Ort','Fotos_Anzahl','Kommentar'];
   const rows=[H.join(';')];const byB={};for(const e of [...entries].sort((a,b)=>a.ts<b.ts?-1:1))(byB[e.birdId]=byB[e.birdId]||[]).push(e);
@@ -385,26 +442,58 @@ function csv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const n=v=>v=
       q(actsOf(e).join(', ')),n(foodSum(e)||null),n((e.food||[]).reduce((a,f)=>a+(f.n||0),0)||null),q((e.food||[]).map(f=>`${f.type}${f.g!=null?' '+f.g+'g':''}${f.n?' x'+f.n:''}`).join(' | ')),q((e.mood||[]).join(', ')),
       n(e.temp),n(e.feel),n(e.hum),q(e.wind),q(e.prec),q(e.sky),q(e.wxText),q(e.alert),q(e.wxSrc),q(e.place),n((e.photos||[]).length||null),q((e.comment||'').replace(/\r?\n/g,' '))].join(';'))}}
   return '﻿'+rows.join('\r\n')}
-$('#bExport').onclick=async()=>{if(!entries.length){toast('Noch keine Einträge zum Exportieren');return}const data=csv();const name=`greifvogel-tagebuch-${nowLocal().slice(0,10)}.csv`;
+$('#bExport').onclick=async()=>{if(!entries.length){toast('Noch keine Einträge zum Exportieren');return}const data=csv();const name=`birdy-${nowLocal().slice(0,10)}.csv`;
   const fallback=()=>{$('#csvTxt').value=data.slice(1);$('#csvBox').hidden=false;$('#csvBox').scrollIntoView()};
-  if(!dl){fallback();return}try{await dl.save({filename:name,data});toast('CSV gespeichert')}catch(err){if(err&&err.code==='declined')return;fallback()}};
+  if(NATIVE&&CP.Filesystem&&CP.Share){try{await CP.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});const {uri}=await CP.Filesystem.getUri({path:name,directory:'CACHE'});await CP.Share.share({title:'Birdy CSV',dialogTitle:'CSV speichern oder senden',files:[uri]})}catch(err){if(!/cancel/i.test(String(err&&(err.message||err))))fallback()}return}
+  if(dl){try{await dl.save({filename:name,data});toast('CSV gespeichert')}catch(err){if(err&&err.code==='declined')return;fallback()}return}
+  if(!INCLAUDE){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove();return}catch{}}
+  fallback()};
 $('#csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#csvTxt').value);toast('Kopiert')}catch{$('#csvTxt').select();toast('Text markiert – bitte manuell kopieren')}};
 
-/* ---------- start ---------- */
+/* ---------- CSV Import (z. B. Daten aus der Claude-Version übernehmen) ---------- */
+function parseCSV(t){t=t.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===';'){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+async function importCSV(text){const rows=parseCSV(text);const h=(rows.shift()||[]).map(x=>x.trim());const ix=k=>h.indexOf(k);if(ix('Vogel')<0||ix('Datum')<0)throw{code:'format'};
+  const v=(r,k)=>{const i=ix(k);return i<0?'':String(r[i]??'').trim()},nm=(r,k)=>num(v(r,k)),sp=(r,k)=>v(r,k).split(',').map(s=>s.trim()).filter(Boolean);
+  let nb=0,ne=0,sk=0;const known=new Set(entries.map(e=>e.birdId+'|'+e.ts+'|'+e.weight));
+  for(const r of rows){const name=v(r,'Vogel');if(!name||r.length<4)continue;
+    let b=birds.find(x=>x.name===name&&(x.species||'')===v(r,'Art'));
+    if(!b){const id=rid('b');const o={name,species:v(r,'Art'),sex:v(r,'Geschlecht'),kammer:nm(r,'Kammergewicht_g'),target:nm(r,'Fluggewicht_g'),photo:null,created:new Date().toISOString()};await S.set('birds',id,o);b={...o,id};birds.push(b);nb++}
+    const ts=v(r,'Datum')+'T'+(v(r,'Uhrzeit')||'12:00');if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(ts)){sk++;continue}
+    const weight=nm(r,'Gewicht_g');const key=b.id+'|'+ts+'|'+weight;if(known.has(key)){sk++;continue}known.add(key);
+    const food=v(r,'Futter_Details').split('|').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)(?:\s+([\d.,]+)g)?(?:\s+x(\d+))?$/);return{type:(m&&m[1]||s).trim(),g:m&&m[2]?num(m[2]):null,n:m&&m[3]?+m[3]:null}});
+    const acts=sp(r,'Aktivitaet').length?sp(r,'Aktivitaet'):[];
+    const o={birdId:b.id,ts,weight,wtime:v(r,'Wiegezeitpunkt'),acts,food,mood:sp(r,'Stimmung'),temp:nm(r,'Temperatur_C'),feel:nm(r,'Gefuehlt_C'),hum:nm(r,'Luftfeuchte_pct'),wind:v(r,'Wind'),prec:v(r,'Niederschlag'),sky:v(r,'Himmel'),wxText:v(r,'Wetterlage'),alert:v(r,'Wetterwarnung'),wxSrc:v(r,'Wetterquelle'),place:v(r,'Ort'),wxAt:'',photos:[],comment:v(r,'Kommentar').slice(0,4000),updated:new Date().toISOString()};
+    await S.set('entries',rid('e'),o);ne++}
+  return{nb,ne,sk}}
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!S)return;
+  try{const r=await importCSV(await f.text());toast(`Importiert: ${r.ne} Einträge${r.nb?`, ${r.nb} Vögel`:''}${r.sk?` · ${r.sk} übersprungen (schon vorhanden)`:''}`)}
+  catch(err){toast(err&&err.code==='format'?'Das ist keine Birdy-CSV (Spalten Vogel/Datum fehlen)':'Import fehlgeschlagen')}});
+
+/* ---------- App (Android): Zurück-Taste, Version, Updates ---------- */
+async function appInfo(){let build=0;
+  try{const i=await CP.App.getInfo();build=parseInt(i.build)||0;$('#ver').textContent='Birdy '+i.version}catch{}
+  $('#relLink').hidden=false;
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}/releases/latest`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)return;const j=await r.json();
+    const n=parseInt(String(j.tag_name||'').split('.').pop())||0;const a=(j.assets||[]).find(x=>/\.apk$/i.test(String(x.name)));const u=a&&String(a.browser_download_url);
+    if(n>build&&build>0&&u&&/^https:\/\/github\.com\//.test(u)){const el=$('#upd');el.innerHTML=`<span>Neue Version <b>${esc(j.tag_name)}</b> ist da. Deine Daten bleiben beim Update erhalten.</span><a class="btn pri" href="${esc(u)}">Update laden</a>`;el.hidden=false}}catch{}}
+if(NATIVE){try{CP.App?.addListener('backButton',()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.close();else CP.App.exitApp()})}catch{}appInfo()}
+
+/* ---------- Start ---------- */
+const use=n=>{try{return INCLAUDE?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
+const stEl=$('#status');let live=false;
+function startStore(){
+  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null};wxInfo()});
+  S.sub('birds',d=>{birds=d.sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render()});
+  S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert · zur Sicherung regelmäßig als CSV exportieren`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
+  render();wxInfo()}
 resetForm();render();
-const stEl=$('#status');
-const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);
-const use=n=>{try{return window.claude?.use(n)??Promise.resolve(null)}catch{return Promise.resolve(null)}};
-use('downloads').then(x=>{dl=x}).catch(()=>{});
-use('assets').then(x=>{as=x;render();bPrev()}).catch(()=>{});
-use('mcp').then(x=>{mcp=x;wxInfo()}).catch(()=>{});
-use('db').then(x=>{db=x;
-  if(!db){clearTimeout(tmo);stEl.textContent='Speichern ist in dieser Ansicht nicht verfügbar – Einträge gehen beim Schließen verloren. Öffne die App auf claude.ai.';return}
-  const fail=()=>{clearTimeout(tmo);stEl.textContent='Verbindung zu den gespeicherten Daten unterbrochen. Seite später neu öffnen.'};
-  db.doc('settings/main').onSnapshot(s=>{const d=s.exists?s.data():{};cfg={place:String(d.place||''),key:String(d.key||'')};wxInfo()},()=>{});
-  db.collection('birds').onSnapshot(s=>{birds=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render()},fail);
-  db.collection('entries').onSnapshot(s=>{entries=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){live=true;clearTimeout(tmo);stEl.textContent=`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()},fail);
-}).catch(()=>{});
+(async()=>{
+  if(INCLAUDE){const tmo=setTimeout(()=>{if(!live)stEl.textContent='Gespeicherte Daten sind gerade nicht erreichbar – Einträge werden evtl. erst später angezeigt.'},10000);
+    use('downloads').then(x=>{dl=x});use('assets').then(x=>{as=x;render()});use('mcp').then(x=>{mcp=x;wxInfo()});
+    const db=await use('db');
+    if(db){S=claudeStore(db,()=>{clearTimeout(tmo);stEl.textContent='Verbindung zu den gespeicherten Daten unterbrochen. Seite später neu öffnen.'});startStore();return}
+    clearTimeout(tmo)}
+  S=await localStore();try{navigator.storage?.persist?.()}catch{}startStore()})();
 }
 </script>
 </body>

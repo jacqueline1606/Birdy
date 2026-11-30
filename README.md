@@ -1,33 +1,69 @@
 # Birdy – Greifvogel-Tagebuch
 
-Eine Web-App zur täglichen Dokumentation von Greifvögeln: Gewicht, Futter, Aktivität, Stimmung, Wetter, Fotos und Kommentare – mit CSV-Export für spätere Auswertungen.
+Tägliche Dokumentation von Greifvögeln: Gewicht, Futter, Aktivität, Stimmung, Wetter, Fotos und Kommentare – mit CSV-Export für spätere Auswertungen. Läuft als Android-App (APK) und als Web-App in Claude.
+
+## Android-App installieren
+
+1. Auf dem Handy die neueste Version öffnen: **Releases → birdy.apk** (https://github.com/jacqueline1606/Birdy/releases/latest)
+2. `birdy.apk` herunterladen und öffnen. Beim ersten Mal fragt Android, ob dein Browser Apps installieren darf – einmal erlauben.
+
+### Updates
+
+Jede Änderung auf `main` baut über GitHub Actions automatisch eine neue, signierte APK und veröffentlicht sie als Release (`v1.0.<Build-Nummer>`). Beim Start prüft die App, ob es eine neuere Version gibt, und zeigt dann **„Update laden“**. Die neue APK installiert sich über die alte, deine Daten bleiben erhalten.
+
+> Der automatische Update-Hinweis braucht ein **öffentliches** Repository, weil die App sonst die Release-Liste nicht lesen kann. Bei einem privaten Repository findest du Updates über den Link „Updates auf GitHub“ unten in der App (mit GitHub-Login).
+
+### Daten in der App
+
+- Alles wird **nur auf dem Handy** gespeichert (IndexedDB), auch die Fotos. Es ist kein Konto nötig, und die App funktioniert offline (Wetterabruf ausgenommen).
+- **Sicherung:** Exportiere regelmäßig mit „CSV exportieren“ und speichere die Datei z. B. in Google Drive. Fotos sind nicht in der CSV enthalten.
+- **Umzug / Wiederherstellen:** „CSV importieren“ liest eine Birdy-CSV wieder ein, auch eine aus der Claude-Version. Doppelte Einträge werden übersprungen.
+- **Wetter:** Kommt kostenlos und ohne Konto von [Open-Meteo](https://open-meteo.com) (Daten u. a. vom Deutschen Wetterdienst). Den Ort suchst du einmal aus.
 
 ## Funktionen
 
-- **Vögel anlegen** mit Foto, Art, Geschlecht, **Kammergewicht / Mausergewicht** und **Fluggewicht** als Grundlage fürs Gewichtsmanagement
-- **Tägliche Einträge**
-  - Gewicht und Wiegezeitpunkt (morgens, vor/nach dem Flug, abends)
-  - Aktivität: Ruhetag, Federspiel, Jagdtraining, Freiflug, Freie Folge, Beizjagd, Beizjagd mit Beute
-  - Futter (Art, Gramm, Stückzahl, mehrere Sorten pro Tag)
-  - Stimmung: gut gelaunt, ruhig, aufmerksam, jagdfreudig, zögert bei der Jagd, grummelig, aggressiv, nervös, träge, …
-  - Wetter: automatisch über AccuWeather (Temperatur, gefühlte Temperatur, Wind, Niederschlag, Bewölkung, Wetterwarnungen) oder manuell
-  - Fotos und freier Kommentar
-- **Übersicht**: aktuelles Gewicht, Veränderung, Abstand zum Kammer- und Fluggewicht (g und %), Futter der letzten 7 Tage, Kälte-Hinweis
-- **Diagramm**: Gewichtsverlauf mit Kammer- und Fluggewicht-Linie und Futterbalken
-- **CSV-Export** (Semikolon-getrennt, Excel-tauglich) mit allen Feldern
+- **Vögel** mit Foto, Art, Geschlecht, **Kammergewicht / Mausergewicht** und **Fluggewicht**
+- **Einträge:** Gewicht und Wiegezeitpunkt, Aktivität (Ruhetag, Federspiel, Jagdtraining, Freiflug, Freie Folge, Beizjagd, Beizjagd mit Beute), Futter, Stimmung, Wetter, Fotos, Kommentar
+- **Übersicht:** aktuelles Gewicht, Veränderung, Abstand zum Kammer- und Fluggewicht (g und %), Futter der letzten 7 Tage, Kälte-Hinweis
+- **Diagramm:** Gewichtsverlauf mit Kammer- und Fluggewicht-Linie und Futterbalken
+- **CSV-Export** (Semikolon-getrennt, Excel-tauglich) und **CSV-Import**
 
-## Technik
+## Aufbau
 
-Eine einzelne Datei `index.html` (HTML/CSS/JS, keine Abhängigkeiten). Sie läuft als Claude-Artifact und nutzt dort:
-
-| Capability | Wofür |
+| Datei | Inhalt |
 |---|---|
-| `db` | Speichern von Vögeln (`birds`), Einträgen (`entries`) und Einstellungen (`settings/main`) |
-| `assets` | Fotos |
-| `mcp` (AccuWeather) | Wetterabruf: `widgets-search-claude`, `widgets-current-claude` |
-| `downloads` | CSV-Datei speichern |
+| `index.html` | Die komplette App (HTML/CSS/JS in einer Datei) |
+| `capacitor.config.json`, `package.json` | Android-Hülle mit [Capacitor](https://capacitorjs.com) |
+| `assets/` | App-Icon und Startbild |
+| `.github/workflows/android.yml` | Baut, signiert und veröffentlicht die APK |
 
-Außerhalb von Claude öffnet sich die Seite auch im Browser. Dort werden Daten aber nur im Speicher gehalten, und Fotos und Wetterabruf sind nicht verfügbar.
+`index.html` erkennt, wo sie läuft:
+
+| Umgebung | Speicher | Fotos | Wetter | CSV |
+|---|---|---|---|---|
+| Android-App | Handy (IndexedDB) | Handy | Open-Meteo | Teilen-Menü |
+| Browser | Browser (IndexedDB) | Browser | Open-Meteo | Download |
+| Claude-Artifact | Claude `db` | Claude `assets` | AccuWeather-Connector | `downloads` |
+
+## Signaturschlüssel (einmalig einrichten)
+
+Android installiert ein Update nur, wenn es mit **demselben Schlüssel** signiert ist wie die installierte App. Der Build braucht deshalb zwei Repository-Secrets (*Settings → Secrets and variables → Actions*):
+
+| Secret | Inhalt |
+|---|---|
+| `KEYSTORE_BASE64` | Die Keystore-Datei (`birdy-release.jks`, Alias `birdy`) als Base64 |
+| `KEYSTORE_PASSWORD` | Passwort von Keystore und Schlüssel |
+
+Schlüssel erzeugen und hinterlegen (mit installiertem Java und GitHub CLI):
+
+```bash
+keytool -genkeypair -keystore birdy-release.jks -alias birdy -keyalg RSA -keysize 4096 \
+  -validity 36500 -dname "CN=Birdy, C=DE"
+base64 -w0 birdy-release.jks | gh secret set KEYSTORE_BASE64 -R jacqueline1606/Birdy
+gh secret set KEYSTORE_PASSWORD -R jacqueline1606/Birdy
+```
+
+Bewahre `birdy-release.jks` und das Passwort sicher auf (nicht im Repository). Geht der Schlüssel verloren, muss die App deinstalliert und neu installiert werden, und die Daten auf dem Handy gehen dabei verloren (vorher CSV exportieren).
 
 ## CSV-Spalten
 

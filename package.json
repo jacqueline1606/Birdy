@@ -1,0 +1,19 @@
+{
+  "name": "birdy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Greifvogel-Tagebuch: Gewicht, Futter, Wetter, Stimmung – als Android-App",
+  "scripts": {
+    "build:web": "rm -rf www && mkdir -p www && cp index.html www/index.html"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
