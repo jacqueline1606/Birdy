@@ -126,6 +126,17 @@ dialog::backdrop{background:#000a}
 .slots .hi{color:var(--warn);font-weight:700}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:baseline}.dot.g{background:#2f7d4f}.dot.s{background:#c99200}.dot.x{background:#c62828}
 .slots tr.best th{background:light-dark(#e7f3ec,#15291e)}
+.wsel{margin:0 0 12px}.wsel .lg{margin:0 0 6px}
+.wild{display:grid;gap:3px;font-size:12px}
+.wr{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;align-items:center}
+.wr>span:first-child{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{display:flex;gap:1px;height:16px}.strip i{flex:1;border-radius:2px;background:#7a4a1c}
+.strip i.b{outline:2px solid #2f7d4f;outline-offset:-1px}
+.hrs{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-left:78px}
+.best{font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;background:light-dark(#e7f3ec,#15291e);color:light-dark(#1f5a37,#9fdcb6)}
+.best.no{background:light-dark(#f4efe9,#2a231d);color:var(--mut);font-weight:400}
+details.know{margin-top:12px;font-size:14px}details.know summary{cursor:pointer;color:var(--blu);font-weight:600;min-height:36px}
+details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}details.know dd{margin:2px 0 0;color:var(--mut)}
 #upd{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #upd a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
@@ -150,8 +161,10 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
   <p class="hint" id="upd" hidden></p>
   <section class="card" id="fcBox" hidden>
     <div class="fch"><h2>Flugwetter – nächste 3 Tage</h2><span class="note" id="fcPlace"></span><button type="button" class="lnk" id="fcRe">Aktualisieren</button></div>
+    <div class="wsel"><span class="lg">Welche Wildarten interessieren dich? (beste Zeit zum Jagen/Trainieren)</span><div class="chips" id="wildSel"></div></div>
     <div class="days" id="fcDays"></div>
     <p class="note" id="fcLearn"></p>
+    <details class="know" id="know"><summary>Wissen: Aktivitätszeiten der Wildarten</summary><div id="knowBody"></div></details>
   </section>
   <section id="overview">
     <div class="bird" id="bird"></div>
@@ -522,6 +535,7 @@ const todayStr=()=>nowLocal().slice(0,10);
 const dayName=s=>{const d=Math.round((pDay(s)-pDay(todayStr()))/864e5);return d===0?'Heute':d===1?'Morgen':pDay(s).toLocaleDateString('de-DE',{weekday:'long'})};
 const kmh=v=>num((String(v??'').match(/(-?[\d.,]+)\s*km/)||[])[1]);
 const hm=v=>{const m=String(v??'').match(/T(\d{2}:\d{2})/);return m?m[1]:null};
+function hoursOf(H,date){if(!H||!Array.isArray(H.time))return null;const o=[];H.time.forEach((t,i)=>{if(String(t).slice(0,10)!==date)return;o.push({h:+String(t).slice(11,13),temp:num(H.temperature_2m?.[i]),precip:num(H.precipitation?.[i]),pprob:num(H.precipitation_probability?.[i]),wind:num(H.wind_speed_10m?.[i]),gust:num(H.wind_gusts_10m?.[i])})});return o.length?o:null}
 const SLOTS=[{n:'Morgens',a:7,b:10},{n:'Mittags',a:11,b:14},{n:'Abends',a:15,b:18}];
 function slotsOf(H,date){if(!H||!Array.isArray(H.time))return null;
   return SLOTS.map(sl=>{const ix=[];H.time.forEach((t,i)=>{if(String(t).slice(0,10)!==date)return;const h=+String(t).slice(11,13);if(h>=sl.a&&h<=sl.b)ix.push(i)});if(!ix.length)return null;
@@ -545,12 +559,45 @@ function slotTable(w){const L=(w.slots||[]).filter(Boolean);if(!L.length)return'
    <tr><td>Wahrsch.</td>${L.map(x=>td(x,fmt(x.pprob)+' %',(x.pprob||0)>=60)).join('')}</tr>
    <tr><td>Wind</td>${L.map(x=>td(x,fmt(x.wind)+' km/h',(x.wind||0)>=25)).join('')}</tr>
    <tr><td>Böen</td>${L.map(x=>td(x,fmt(x.gust)+' km/h',(x.gust||0)>=45)).join('')}</tr></tbody></table>`}
+/* Typische Tagesmuster (Gipfel relativ zu Sonnenauf-/untergang in Stunden: [Bezug, Versatz, Breite, Stärke]) */
+const WILD={
+ kr:{n:'Krähen',p:[['sr',.8,1.2,1],['ss',-1.2,1,.8]],d:.45,nt:0,info:'Verlassen den Schlafplatz mit Sonnenaufgang und suchen tagsüber auf Feldern Nahrung. Nachmittags sammeln sie sich in Trupps und fliegen um Sonnenuntergang zum Schlafplatz.'},
+ el:{n:'Elstern',p:[['sr',1.2,1.6,.9],['ss',-1.8,1.3,.6]],d:.45,nt:0,info:'Tagaktiv, am lebhaftesten am Vormittag. Am Schlafplatz meist schon vor Sonnenuntergang.'},
+ ta:{n:'Tauben',p:[['sr',1.5,1.3,1],['ss',-2.5,1.4,.9]],d:.3,nt:0,info:'Ringeltauben fressen in Trupps auf Feldern, vor allem vormittags und am Nachmittag; über Mittag ruhiger.'},
+ en:{n:'Enten',p:[['sr',-.4,.6,1],['ss',.4,.6,1]],d:.2,nt:.35,info:'Morgen- und Abendstrich in der Dämmerung zwischen Gewässer und Nahrungsflächen, tagsüber oft ruhend auf dem Wasser. Fallen gegen den Wind ein.'},
+ ga:{n:'Gänse',p:[['sr',.3,.7,1],['ss',.2,.7,.8]],d:.45,nt:0,info:'Tagaktiv: morgens Flug vom Schlafgewässer auf Felder und Wiesen, dort tagsüber äsend; der Abendstrich liegt oft schon in der Dunkelheit. Fallen gegen den Wind ein.'},
+ ha:{n:'Hase',p:[['sr',-.5,1,.8],['ss',.5,1,1]],d:.1,nt:.6,info:'Dämmerungs- und nachtaktiv, tagsüber in der Sasse. Bei wenig Wind aktiver.'},
+ ka:{n:'Kaninchen',p:[['sr',0,1.2,1],['ss',0,1.2,1]],d:.25,nt:.5,info:'Dämmerungs- und nachtaktiv, entfernen sich kaum vom Bau. An ruhigen, trockenen Tagen auch tagsüber draußen.'},
+ re:{n:'Reh',p:[['sr',0,1.2,1],['ss',0,1.2,.9]],d:.25,nt:.3,info:'Hauptaktivität in Morgen- und Abenddämmerung, oft vor allem morgens; dazwischen kürzere Äsungsphasen.'}};
+const WBIRD=new Set(['kr','el','ta','en','ga']);
+const hdec=t=>t?(+t.slice(0,2)+(+t.slice(3,5))/60):null;
+function act(k,h,sr,ss,wx){const W=WILD[k];let v=0;for(const [ref,off,sg,a] of W.p){const c=(ref==='sr'?sr:ss)+off;v=Math.max(v,a*Math.exp(-((h-c)**2)/(2*sg*sg)))}
+  const day=h>=sr&&h<=ss;v=Math.max(v,day?W.d:W.nt);
+  if(wx){const r=wx.precip||0,w=wx.wind||0;if(r>=.3)v*=WBIRD.has(k)?(k==='en'?1:.7):.5;
+    if(w>=30)v*=k==='ga'||k==='en'?1:WBIRD.has(k)?.7:.6;else if(w>=20&&(k==='ha'||k==='ka'))v*=.8;
+    if((wx.temp??5)<=0&&day)v*=1.15}
+  return Math.min(1,v)}
+function wildBlock(w,dayC){const sel=(cfg.wild||[]).filter(k=>WILD[k]),sr=hdec(w.sunrise),ss=hdec(w.sunset);if(!sel.length||sr==null||ss==null)return'';
+  const h0=Math.max(0,Math.floor(sr)-1),h1=Math.min(23,Math.ceil(ss)),hrs=[];for(let h=h0;h<=h1;h++)hrs.push(h);
+  const wxAt=h=>(w.hours||[]).find(x=>x.h===h)||{precip:(w.precip||0)/24,wind:w.wind,gust:w.gust,temp:w.tmax},fly=h=>({g:1,s:.5,x:0})[slotRule(wxAt(h))];
+  const A=h=>sel.reduce((a,k)=>a+act(k,h+.5,sr,ss,wxAt(h)),0)/sel.length;
+  // bestes 2-Stunden-Fenster bei Tageslicht
+  let bh=-1,bs=0;for(let h=Math.floor(sr);h<=Math.ceil(ss)-2;h++){const sc=(A(h)*fly(h)+A(h+1)*fly(h+1))/2;if(sc>bs){bs=sc;bh=h}}
+  const on=bh>=0?sel.filter(k=>Math.max(act(k,bh+.5,sr,ss,wxAt(bh)),act(k,bh+1.5,sr,ss,wxAt(bh+1)))>=.55).map(k=>WILD[k].n):[];
+  const bw=bh>=0?wxAt(bh):null;
+  const best=dayC==='x'?'<div class="best no">Kein Flugtag – Aktivität nur zur Info.</div>':bh>=0&&bs>=.15?`<div class="best">Beste Zeit: ${pad(bh)}–${pad(bh+2)} Uhr${on.length?' · aktiv: '+esc(on.join(', ')):''}${bw&&bw.wind!=null?' · Wind '+fmt(bw.wind)+' km/h':''}</div>`:'<div class="best no">Heute kaum eine gute Zeit – Wetter oder Wildaktivität passen nicht zusammen.</div>';
+  return `${best}<div class="wild">${sel.map(k=>`<div class="wr"><span>${esc(WILD[k].n)}</span><div class="strip" role="img" aria-label="Aktivität ${esc(WILD[k].n)}">${hrs.map(h=>`<i class="${dayC!=='x'&&bh>=0&&bs>=.15&&(h===bh||h===bh+1)?'b':''}" style="opacity:${(.08+.92*act(k,h+.5,sr,ss,wxAt(h))).toFixed(2)}" title="${pad(h)} Uhr"></i>`).join('')}</div></div>`).join('')}
+    <div class="hrs"><span>${pad(h0)}</span><span>${pad(Math.round((h0+h1)/2))}</span><span>${pad(h1+1)} Uhr</span></div></div>`}
+function wildUI(){const sel=new Set(cfg.wild||[]);$('#wildSel').innerHTML=Object.keys(WILD).map(k=>`<button type="button" class="chip" data-wild="${k}" aria-pressed="${sel.has(k)}">${WILD[k].n}</button>`).join('');
+  $('#knowBody').innerHTML=`<dl>${Object.keys(WILD).map(k=>`<dt>${WILD[k].n}</dt><dd>${esc(WILD[k].info)}</dd>`).join('')}</dl><p class="note">Typische Muster nach Wildbiologie und Jagdpraxis – örtlich und je nach Jahreszeit, Jagddruck und Störungen verschieden. Wetter verändert die Aktivität: Regen und starker Wind drücken sie bei Hase, Kaninchen und Rabenvögeln, Frost lässt tagsüber mehr Nahrung suchen. Jagd- und Schonzeiten sowie die Regeln zur Beizjagd prüft die App nicht.</p>`}
+$('#wildSel').addEventListener('click',async e=>{const b=e.target.closest('[data-wild]');if(!b||!S)return;const s2=new Set(cfg.wild||[]);s2.has(b.dataset.wild)?s2.delete(b.dataset.wild):s2.add(b.dataset.wild);
+  cfg={...cfg,wild:[...s2]};wildUI();renderFc();try{await S.set('settings','main',cfg)}catch{toast('Speichern fehlgeschlagen')}});
 async function forecast(){
   if(wxMode()==='aw'){const r=await mcp.callTool('AccuWeather','widgets-daily-claude',{queryParams:{locationKey:String(cfg.key),unit:'metric',lang:'de'}});const L=(r.payload||{}).dailyForecast;if(!Array.isArray(L))throw{code:'tool_error'};
     const li=((r.payload||{}).location||{}).info||{},la=num(li.latitude),lo=num(li.longitude);
     return L.map(d=>{const D=d.day||{},E=D.extended||{},Nn=d.night||{},dt=String(d.date||'').slice(0,10),su=la!=null&&lo!=null&&/^\d{4}-/.test(dt)?sunCalc(dt,la,lo):[null,null];return{date:dt,sunrise:su[0],sunset:su[1],tmax:num(D.temperature),tmin:num(Nn.temperature),feel:num(D.realFeelValue),precip:Math.round(((num(E.rainValue)||0)+(num(E.iceValue)||0)+(num(E.snowValue)||0))*10)/10,pprob:num(D.precipValue),wind:kmh(E.wind),gust:kmh(E.gusts),text:String(D.phrase||'').slice(0,60)}}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&d.date>=todayStr()).slice(0,3)}
   const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh&forecast_days=3&timezone=auto`);const D=j.daily,H=j.hourly;if(!D||!Array.isArray(D.time))throw{code:'http'};
-  return D.time.map((t,i)=>({date:String(t),tmax:num(D.temperature_2m_max[i]),tmin:num(D.temperature_2m_min[i]),feel:num(D.apparent_temperature_min[i]),precip:num(D.precipitation_sum[i]),pprob:num(D.precipitation_probability_max[i]),wind:num(D.wind_speed_10m_max[i]),gust:num(D.wind_gusts_10m_max[i]),text:WMO(+D.weather_code[i]),sunrise:hm(D.sunrise?.[i]),sunset:hm(D.sunset?.[i]),slots:slotsOf(H,String(t))})).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,3)}
+  return D.time.map((t,i)=>({date:String(t),tmax:num(D.temperature_2m_max[i]),tmin:num(D.temperature_2m_min[i]),feel:num(D.apparent_temperature_min[i]),precip:num(D.precipitation_sum[i]),pprob:num(D.precipitation_probability_max[i]),wind:num(D.wind_speed_10m_max[i]),gust:num(D.wind_gusts_10m_max[i]),text:WMO(+D.weather_code[i]),sunrise:hm(D.sunrise?.[i]),sunset:hm(D.sunset?.[i]),slots:slotsOf(H,String(t)),hours:hoursOf(H,String(t))})).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice(0,3)}
 async function loadFc(force){if(!wxMode()||!hasPlace()){renderFc();return}const key=[cfg.key,cfg.lat,cfg.lon].join('|');
   if(!force&&fc&&fc.key===key&&Date.now()-fc.t<30*60e3){renderFc();return}if(fcBusy)return;fcBusy=true;renderFc();
   try{const days=await forecast();fc={key,t:Date.now(),at:new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),days};try{localStorage.setItem('birdy.fc',JSON.stringify(fc))}catch{}}
@@ -586,6 +633,7 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
       <dt>Wind</dt><dd class="${hiW?'hi':''}">${fmt(w.wind)} km/h · Böen ${fmt(w.gust)}</dd><dt></dt><dd style="font-weight:400">Bft ${b} – ${BFT[b]}</dd>
       <dt>Temperatur</dt><dd>${fmt(w.tmin)} bis ${fmt(w.tmax)} °C</dd></dl>
      ${w.sunrise||w.sunset?`<div class="sun"><span>Sonnenaufgang <b>${esc(w.sunrise||'–')}</b></span><span>Sonnenuntergang <b>${esc(w.sunset||'–')}</b></span>${dayLen(w.sunrise,w.sunset)?`<span>Tageslicht ${dayLen(w.sunrise,w.sunset)}</span>`:''}</div>`:''}
+     ${wildBlock(w,p.c)}
      ${slotTable(w)}
      <p class="why">${esc(p.why)}${(w.slots||[]).some(Boolean)?' · ★ ruhigste Tageszeit':''}</p>
      <div><span class="rl">Wie war das Fliegen?</span><div class="rate">${['g','s','x'].map(c=>`<button type="button" class="${c}" data-day="${esc(w.date)}" data-r="${c}" aria-pressed="${r===c}">${RS[c]}</button>`).join('')}</div></div></article>`}).join('');
@@ -615,7 +663,7 @@ if(NATIVE){try{CP.App?.addListener('backButton',()=>{const d=[...document.queryS
 const use=n=>{try{return INCLAUDE?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch{return Promise.resolve(null)}};
 const stEl=$('#status');let live=false;
 function startStore(){
-  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null};wxInfo();loadFc()});
+  S.sub('settings',d=>{const m=d.find(x=>x.id==='main')||{};cfg={place:String(m.place||''),key:String(m.key||''),lat:m.lat??null,lon:m.lon??null,wild:Array.isArray(m.wild)?m.wild.filter(k=>WILD[k]):[]};wxInfo();wildUI();loadFc()});
   S.sub('flugtage',d=>{flights=d.map(f=>({...f,date:String(f.date||f.id)}));renderFc()});
   S.sub('birds',d=>{birds=d.sort((a,b)=>(a.created||'')<(b.created||'')?-1:1);render()});
   S.sub('entries',(d,fresh)=>{entries=d;if(fresh){live=true;stEl.textContent=S.local?(S.persistent?`${entries.length} Einträge auf diesem Gerät gespeichert · zur Sicherung regelmäßig als CSV exportieren`:'Speichern ist hier nicht möglich – Einträge gehen beim Schließen verloren.'):`${entries.length} Einträge gespeichert · synchronisiert auf allen deinen Geräten`}render()});
