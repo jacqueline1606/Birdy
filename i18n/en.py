@@ -787,3 +787,4 @@ PHRASE.update({"Ø": "avg", "gefühlt Ø": "feels like avg", "Luftfeuchte Ø": "
  "aus": "from", "Sichtungen": "sightings", "Sichtung": "sighting", "Insgesamt beste Zeit: um": "Best time overall: at", "anzeigen": "show", "Uhrzeit:": "Time:", "Punkte": "points", "ca.": "approx.",
  "Bekannte Art – Aktivitätsmuster für": "Known species – activity pattern for", "übernommen": "applied", "Atzung": "Food", "% der Kammer": "% of moult weight"})
 PHRASE.update({"Ort:": "Place:"})
+EXACT.update({"jetzt": "now", "Uhrzeit": "Time"})
