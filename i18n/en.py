@@ -800,3 +800,4 @@ EXACT.update({"Körperteil …": "Body part …", "Was macht er?": "What does it
 EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
 EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
 PHRASE.update({"gesamt, Ø": "total, avg", "pro Tag mit Eintrag": "per day with entry", "Maus": "mouse", "Küken": "chick", "Ratte": "rat", "Wachtel": "quail"})
+EXACT.update({"Mär": "Mar", "Mai": "May", "Okt": "Oct", "Dez": "Dec", "Datum": "Date", "Gewicht (g)": "Weight (g)", "Atzung": "Food", "(g)": "(g)"})
