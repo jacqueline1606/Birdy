@@ -286,11 +286,11 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
     <h2 id="fTitle">Neuer Eintrag</h2>
     <form id="f" autocomplete="off">
       <div class="row">
-        <div id="fgTs"><label class="l" for="fTs">Datum &amp; Uhrzeit</label><input id="fTs" type="datetime-local" required></div><div id="fgPd" hidden><label class="l" for="fPd">Datum</label><input id="fPd" type="date"></div>
+        <div id="fgTs" hidden><label class="l" for="fTs">Datum &amp; Uhrzeit</label><input id="fTs" type="datetime-local" required></div><div id="fgPd"><label class="l" for="fPd">Datum</label><input id="fPd" type="date"></div>
         <div><label class="l" for="fW">Gewicht (g)</label><input id="fW" type="number" inputmode="decimal" step="0.5" min="0" placeholder="z. B. 712"></div>
       </div>
-      <div id="fgPt" hidden><span class="lg">Uhrzeit</span><div class="chips" id="fPt"></div></div>
-      <div id="fgRev"><label class="l" for="fRev">Revier</label><select id="fRev"><option value="">– kein Revier –</option></select></div>
+      <div id="fgPt"><span class="lg">Uhrzeit</span><div class="chips" id="fPt"></div></div>
+      <div id="fgRev" hidden><label class="l" for="fRev">Revier</label><select id="fRev"><option value="">– kein Revier –</option></select></div>
       <div id="fgPat" hidden>
         <span class="lg">Schmerzhaftigkeit</span><div class="chips" id="c-pain"></div>
         <span class="lg">Fortschritt seit dem letzten Check</span><div class="chips" id="c-prog"></div>
@@ -301,13 +301,13 @@ details.know dl{margin:8px 0 0}details.know dt{font-weight:700;margin-top:8px}de
           <div class="chips" id="bdSel" style="margin-top:8px"></div></div>
         <label class="l" for="fFind">Befund / Behandlung heute</label><input id="fFind" maxlength="300" placeholder="z. B. Verband gewechselt, Wunde sauber">
       </div>
-      <div id="fgWt"><span class="lg">Gewogen</span><div class="chips" id="c-wtime"></div></div>
-
-      <div id="fgActs"><span class="lg">Was hat der Vogel heute gemacht? (mehrere möglich)</span><div class="chips" id="c-acts"></div></div>
+      <div id="fgWt" hidden><span class="lg">Gewogen</span><div class="chips" id="c-wtime"></div></div>
 
       <span class="lg">Atzung</span>
       <div id="foods"></div>
       <button type="button" class="lnk" id="addFood">+ weitere Atzung</button>
+
+      <div id="fgActs"><span class="lg">Was hat der Vogel heute gemacht? (mehrere möglich)</span><div class="chips" id="c-acts"></div></div>
 
       <div id="fgMood"><span class="lg">Wie ist der Vogel drauf? (mehrere möglich)</span><div class="chips" id="c-mood"></div></div>
 
@@ -685,7 +685,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-g]');
 
 /* ---------- Futter ---------- */
 const fRow=()=>({type:'Küken',g:'',n:'',u:'g'});
-function foods(){$('#foods').innerHTML=st.food.map((f,i)=>{const u=f.u||(f.g===''&&f.n!==''?'n':'g');f.u=u;return `<div class="food"><select data-i="${i}" data-k="type" aria-label="Atzungsart">${FOOD.concat(FOOD.includes(f.type)?[]:[f.type]).map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="v" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="Menge" aria-label="Menge" value="${esc(u==='g'?f.g:f.n)}"><div class="unit" role="group" aria-label="Einheit"><button type="button" data-i="${i}" data-u="g" aria-pressed="${u==='g'}">g</button><button type="button" data-i="${i}" data-u="n" aria-pressed="${u==='n'}">Stk.</button></div><button type="button" class="x" data-rm="${i}" aria-label="Atzung entfernen">×</button></div>`}).join('')}
+function foods(){$('#foods').innerHTML=st.food.map((f,i)=>{const u=f.u||(f.g===''&&f.n!==''?'n':'g');f.u=u;return `<div class="food"><select data-i="${i}" data-k="type" aria-label="Atzungsart">${FOOD.concat(FOOD.includes(f.type)?[]:[f.type]).map(o=>`<option${o===f.type?' selected':''}>${esc(o)}</option>`).join('')}</select><input data-i="${i}" data-k="v" type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" placeholder="0" aria-label="Menge" value="${esc(u==='g'?f.g:f.n)}"><div class="unit" role="group" aria-label="Einheit"><button type="button" data-i="${i}" data-u="g" aria-pressed="${u==='g'}">g</button><button type="button" data-i="${i}" data-u="n" aria-pressed="${u==='n'}">Stk.</button></div><button type="button" class="x" data-rm="${i}" aria-label="Atzung entfernen">×</button></div>`}).join('')}
 $('#foods').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;const f=st.food[+t.dataset.i];if(t.dataset.k==='v'){f[f.u||'g']=t.value}else f[t.dataset.k]=t.value});
 $('#foods').addEventListener('change',e=>{const t=e.target;if(t.dataset.k==='type')st.food[+t.dataset.i].type=t.value});
 $('#foods').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){st.food.splice(+b.dataset.rm,1);if(!st.food.length)st.food.push(fRow());foods();return}
@@ -1627,14 +1627,15 @@ function setSec(k){const kind=secKind(),L=SECS[kind];if(!L.some(x=>x[0]===k)){le
   $('#secTabs').innerHTML=L.map(([id,n])=>`<button type="button" role="tab" data-sec="${id}" aria-selected="${id===k}">${esc(n)}</button>`).join('');
   for(const x of ALLSEC)$('#sec-'+x).hidden=x!==k;$('#bird').hidden=k!=='gewicht';if(k==='gewicht')requestAnimationFrame(draw)}
 // Pflegevogel: nur Datum, Uhrzeit über Knöpfe
-const PT=[['jetzt',null],['morgens','08:00'],['mittags','12:00'],['abends','18:00']];let ptSel='jetzt';
+const PT=[['jetzt',null],['morgens','08:00'],['mittags','12:00'],['abends','18:00'],['vor dem Flug',null],['nach dem Flug',null]];
+const ptList=()=>PT.filter(([k])=>!(k.includes('Flug')&&(isPat(curBird())||VOL())));let ptSel='jetzt';
 const wtOfH=h=>h<11?'morgens':h<15?'mittags':'abends';
-function ptSet(k){ptSel=k;const d=$('#fPd').value||todayStr();const t=k==='jetzt'?nowLocal().slice(11,16):PT.find(x=>x[0]===k)[1];$('#fTs').value=d+'T'+t;st.wtime=k==='jetzt'?wtOfH(+t.slice(0,2)):k;ptUI()}
+function ptSet(k){ptSel=k;const d=$('#fPd').value||todayStr();const fx=PT.find(x=>x[0]===k)[1],t=fx||(k==='jetzt'||!$('#fTs').value?nowLocal().slice(11,16):$('#fTs').value.slice(11,16));$('#fTs').value=d+'T'+t;st.wtime=k==='jetzt'?wtOfH(+t.slice(0,2)):k;ptUI()}
 function ptUI(){if(!$('#fPt'))return;const ts=$('#fTs').value||nowLocal();$('#fPd').value=ts.slice(0,10);
-  $('#fPt').innerHTML=PT.map(([k])=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${k===ptSel}">${esc(k==='jetzt'?'jetzt':k)}</button>`).join('')+`<span class="note" style="align-self:center">${esc(ts.slice(11,16))} Uhr</span>`}
+  $('#fPt').innerHTML=ptList().map(([k])=>`<button type="button" class="chip" data-pt="${k}" aria-pressed="${k===ptSel}">${esc(k==='jetzt'?'jetzt':k)}</button>`).join('')+`<span class="note" style="align-self:center">${esc(ts.slice(11,16))} Uhr</span>`}
 {const rf=resetForm,lf=loadForm;
-  resetForm=function(...a){const r=rf.apply(this,a);try{if(isPat(curBird())){$('#fPd').value='';ptSet('jetzt')}else ptUI()}catch{}return r};
-  loadForm=function(e,...a){const r=lf.call(this,e,...a);try{const t=(e.ts||'').slice(11,16),m=PT.find(x=>x[1]===t&&x[0]===e.wtime);ptSel=m?m[0]:'';ptUI()}catch{}return r}}
+  resetForm=function(...a){const r=rf.apply(this,a);try{$('#fPd').value='';ptSet('jetzt')}catch{}return r};
+  loadForm=function(e,...a){const r=lf.call(this,e,...a);try{const t=(e.ts||'').slice(11,16),m=PT.find(x=>x[0]===e.wtime&&(x[1]==null||x[1]===t));ptSel=m?m[0]:'';ptUI()}catch{}return r}}
 $('#fPt').addEventListener('click',e=>{const c=e.target.closest('[data-pt]');if(c)ptSet(c.dataset.pt)});
 $('#fPd').addEventListener('change',()=>{const t=($('#fTs').value||nowLocal()).slice(11,16);if($('#fPd').value)$('#fTs').value=$('#fPd').value+'T'+t;ptUI()});
 // Pflegevogel: auffälliges Körperteil → was er damit macht
@@ -1651,7 +1652,7 @@ $('#bdPart').addEventListener('change',bdUI);
 $('#bdAct').addEventListener('change',()=>{const p=$('#bdPart').value,a=$('#bdAct').value;if(!p||!a)return;st.cond.add(p+': '+a);$('#bdPart').value='';bdUI()});
 $('#bdSel').addEventListener('click',e=>{const c=e.target.closest('[data-bd]');if(!c)return;st.cond.delete(c.dataset.bd);bdUI()});
 {const ch=chips;chips=function(...a){const r=ch.apply(this,a);try{bdUI()}catch{}return r}}
-function formMode(){const p=isPat(curBird());if(p&&st&&['vor dem Flug','nach dem Flug'].includes(st.wtime))st.wtime='';chips();$('#fgPat').hidden=!p;$('#fgWt').hidden=p;$('#fgTs').hidden=p;$('#fgPd').hidden=!p;$('#fgPt').hidden=!p;$('#fTs').required=!p;if(p&&!editId&&!st.wtime)ptSet(ptSel||'jetzt');else ptUI();$('#fgRev').hidden=p||VOL();$('#fgActs').hidden=p;$('#fgMood').hidden=p;$('#fgWx').hidden=p;$('#modelBox').hidden=p||$('#modelBox').hidden;
+function formMode(){const p=isPat(curBird());if(p&&st&&['vor dem Flug','nach dem Flug'].includes(st.wtime))st.wtime='';chips();$('#fgPat').hidden=!p;$('#fTs').required=false;if(!editId&&!st.wtime)ptSet(ptSel||'jetzt');else ptUI();$('#fgRev').hidden=true;$('#fgActs').hidden=p;$('#fgMood').hidden=p;$('#fgWx').hidden=p;$('#modelBox').hidden=p||$('#modelBox').hidden;
   $('#c-wtime').previousElementSibling.textContent=p?'Gewogen':'Gewogen';$('#fC').placeholder=p?'z. B. Fixation kontrolliert, nimmt Atzung selbst auf …':'z. B. Kropf um 15 Uhr leer, kam sofort auf die Faust …'}
 
 /* ---------- Genesung ---------- */
