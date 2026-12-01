@@ -797,3 +797,6 @@ EXACT.update({"Körperteil auffällig": "Affected body part", "Körperteil wähl
 PHRASE.update({"Flügel links:": "left wing:", "Flügel rechts:": "right wing:", "Bein links:": "left leg:", "Bein rechts:": "right leg:", "Fang links:": "left foot:", "Fang rechts:": "right foot:",
  "Kopf / Hals:": "head / neck:", "Stoß:": "tail:", "Rücken:": "back:", "Brust / Bauch:": "chest / belly:", "hängen lassen": "drooping", "unnatürlich wegstrecken": "holding out unnaturally", "reinbeißen": "biting at it", "humpeln": "limping", "schonen": "favouring"})
 EXACT.update({"Körperteil …": "Body part …", "Was macht er?": "What does it do?"})
+EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
+EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
+PHRASE.update({"gesamt, Ø": "total, avg", "pro Tag mit Eintrag": "per day with entry", "Maus": "mouse", "Küken": "chick", "Ratte": "rat", "Wachtel": "quail"})
