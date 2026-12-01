@@ -599,7 +599,7 @@ const dDate=ts=>{const [d]=ts.split('T');const [y,m,da]=d.split('-');return EN?`
 const dShort=ts=>{const [d]=ts.split('T');const [,m,da]=d.split('-');return `${da}.${m}.`};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)};
 // Stückgewichte für die Rechnung, wenn nur Stück eingetragen sind (Richtwerte)
-const PIECE_G={'Küken':22.5,'Maus':22,'Ratte':100,'Wachtel':120};
+const PIECE_G={'Küken':22.5,'Maus':10,'Ratte':90,'Wachtel':250};
 const foodG=f=>num(f.g)!=null?num(f.g):(num(f.n)!=null&&PIECE_G[f.type]?num(f.n)*PIECE_G[f.type]:0);
 const foodSum=e=>(e.food||[]).reduce((a,f)=>a+foodG(f),0);
 // Stück-Entsprechung für Empfehlungen: zuletzt in Stück gegebene Art des Vogels
