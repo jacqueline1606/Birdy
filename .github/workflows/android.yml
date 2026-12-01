@@ -41,7 +41,7 @@ jobs:
           npx cap add android
           # Erinnerungen: Benachrichtigungen und genaue Uhrzeit erlauben
           M=android/app/src/main/AndroidManifest.xml
-          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED; do
+          for P in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
             grep -q "android.permission.$P" "$M" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$M"
           done
           grep -q "WRITE_EXTERNAL_STORAGE" "$M" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n</manifest>#' "$M"
