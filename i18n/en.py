@@ -788,3 +788,12 @@ PHRASE.update({"Ø": "avg", "gefühlt Ø": "feels like avg", "Luftfeuchte Ø": "
  "Bekannte Art – Aktivitätsmuster für": "Known species – activity pattern for", "übernommen": "applied", "Atzung": "Food", "% der Kammer": "% of moult weight"})
 PHRASE.update({"Ort:": "Place:"})
 EXACT.update({"jetzt": "now", "Uhrzeit": "Time"})
+EXACT.update({"Körperteil auffällig": "Affected body part", "Körperteil wählen …": "Choose body part …", "… was macht er damit?": "… what is it doing with it?", "erst Körperteil wählen": "choose body part first",
+ "Körperteil": "Body part", "Was macht er damit?": "What is it doing with it?", "Entfernen": "Remove",
+ "Flügel links": "left wing", "Flügel rechts": "right wing", "Bein links": "left leg", "Bein rechts": "right leg", "Fang links": "left foot", "Fang rechts": "right foot",
+ "Kopf / Hals": "head / neck", "Stoß": "tail", "Rücken": "back", "Brust / Bauch": "chest / belly",
+ "schonen": "favouring", "hängen lassen": "drooping", "unnatürlich wegstrecken": "holding out unnaturally", "reinbeißen": "biting at it", "reinbeißen (Missempfindungen)": "biting at it (abnormal sensations)", "humpeln": "limping",
+ "Reinbeißen deutet auf Missempfindungen hin (z. B. Nervenschmerz, Kribbeln, Juckreiz) – mit dem Tierarzt besprechen.": "Biting at a body part suggests abnormal sensations (e.g. nerve pain, tingling, itching) – discuss with the vet."})
+PHRASE.update({"Flügel links:": "left wing:", "Flügel rechts:": "right wing:", "Bein links:": "left leg:", "Bein rechts:": "right leg:", "Fang links:": "left foot:", "Fang rechts:": "right foot:",
+ "Kopf / Hals:": "head / neck:", "Stoß:": "tail:", "Rücken:": "back:", "Brust / Bauch:": "chest / belly:", "hängen lassen": "drooping", "unnatürlich wegstrecken": "holding out unnaturally", "reinbeißen": "biting at it", "humpeln": "limping", "schonen": "favouring"})
+EXACT.update({"Körperteil …": "Body part …", "Was macht er?": "What does it do?"})
