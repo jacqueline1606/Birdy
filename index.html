@@ -51,6 +51,7 @@ header{background:var(--um);color:var(--hdrInk);padding:max(18px,calc(env(safe-a
 .mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:6px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .wkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(min-width:560px){.wkgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}.wkh{display:grid;gap:2px;font-size:12px;color:var(--mut)}.wkh input{min-height:40px;padding:6px 8px;text-align:center}
 .tblw{overflow-x:auto}
+.dh small.dloc{color:var(--ac);font-weight:600}
 #qSight.on{border-color:var(--ac)}
 .mrange{width:100%;min-height:0;padding:0;accent-color:var(--ac)}.rng .chip{min-height:34px;font-size:13px;padding:0 10px}
 .cgrp{margin:2px 0 8px}.cgt{display:block;font-size:12px;color:var(--mut);margin:2px 0 4px;text-transform:uppercase;letter-spacing:.04em}#c-cond,#c-mood{display:block}
@@ -1350,7 +1351,7 @@ function renderFc(){const m=wxMode(),box=$('#fcDays');$('#fcBox').hidden=!m||!S;
   box.innerHTML=f.days.map(w=>{const p=predict(w),r=flightOf(w.date,l.id)||{},bf=bft(w.wind||0);
     const hiP=(w.precip||0)>=2||(w.pprob||0)>=60,hiW=(w.wind||0)>=25||(w.gust||0)>=45;
     return `<article class="day ${p.c}" aria-label="${esc(dayName(w.date))}: ${esc(RL[p.c])}">
-     <div class="dh"><b>${esc(dayName(w.date))}<small>${esc(dDate(w.date))}${w.text?' · '+esc(w.text):''}</small></b><span class="badge ${p.c}">${RL[p.c]}</span></div>
+     <div class="dh"><b>${esc(dayName(w.date))}<small>${esc(dDate(w.date))}${w.text?' · '+esc(w.text):''}</small><small class="dloc"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${l.id?'<span data-u>'+esc(l.name)+'</span>':'Heimatort'}</small></b><span class="badge ${p.c}">${RL[p.c]}</span></div>
      <dl class="wv"><dt>Niederschlag</dt><dd class="${hiP?'hi':''}">${fmt(w.precip,1)} mm · ${fmt(w.pprob)} %</dd>
       <dt>Wind</dt><dd class="${hiW?'hi':''}">${fmt(w.wind)} km/h · Böen ${fmt(w.gust)}</dd><dt></dt><dd style="font-weight:400">Bft ${bf} – ${BFT[bf]}</dd>
       <dt>Temperatur</dt><dd>${fmt(w.tmin)} bis ${fmt(w.tmax)} °C</dd></dl>
