@@ -801,3 +801,9 @@ EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
 EXACT.update({"Menge": "Amount", "Einheit": "Unit"})
 PHRASE.update({"gesamt, Ø": "total, avg", "pro Tag mit Eintrag": "per day with entry", "Maus": "mouse", "Küken": "chick", "Ratte": "rat", "Wachtel": "quail"})
 EXACT.update({"Mär": "Mar", "Mai": "May", "Okt": "Oct", "Dez": "Dec", "Datum": "Date", "Gewicht (g)": "Weight (g)", "Atzung": "Food", "(g)": "(g)"})
+EXACT.update({"Wildkamera-Auswertung übernehmen": "Import trail camera statistics", "Wildkamera-Auswertung": "Trail camera statistics",
+ "Trag ein, wie oft die Kamera die Wildart zu welcher Uhrzeit erkannt hat (z. B. aus „Aktivität pro Uhrzeit“). Birdy lernt daraus das Tagesmuster für dieses Revier.": "Enter how often the camera detected the species at each hour (e.g. from “activity per hour”). Birdy learns the daily pattern for this ground from it.",
+ "Zeitraum von": "Period from", "bis": "to", "Kamerastandort auf der Karte markieren": "Mark camera location on the map", "Kamerastandort markiert": "Camera location marked", "Standort ändern": "Change location",
+ "Erkennungen je Uhrzeit": "Detections per hour", "Übernehmen": "Apply", "Werte einfügen, z. B. 4:2 5:1 6:3": "Paste values, e.g. 4:2 5:1 6:3", "Werte einfügen": "Paste values",
+ "Bitte mindestens eine Uhrzeit mit Erkennungen eintragen": "Please enter at least one hour with detections", "Keine Werte erkannt – Format z. B. 4:2 5:1": "No values found – format e.g. 4:2 5:1"})
+PHRASE.update({"Erkennungen": "detections", "Wildkamera": "Trail camera", "Uhrzeiten übernommen": "hours applied", "übernommen": "applied", "Uhr": "h"})
