@@ -35,6 +35,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run build:web
+          # Schriften lokal statt von Google Fonts (Datenschutz)
+          python3 tools/selfhost_fonts.py www/index.html || echo "::warning::Schriften nicht lokal eingebunden"
 
       - name: Android-Projekt erzeugen
         run: |
@@ -46,6 +48,10 @@ jobs:
           done
           grep -q "WRITE_EXTERNAL_STORAGE" "$M" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n</manifest>#' "$M"
           grep "uses-permission" "$M"
+          # Google Play verlangt seit 31.08.2026 Android 16 (API 36) als Ziel
+          sed -i -E 's/compileSdkVersion = [0-9]+/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]+/targetSdkVersion = 36/' android/variables.gradle
+          grep -q suppressUnsupportedCompileSdk android/gradle.properties || echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+          grep -E "compileSdk|targetSdk" android/variables.gradle
           npx cap sync android
 
       - name: App-Icon und Startbild
@@ -61,6 +67,8 @@ jobs:
         run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: APK signieren
+        env:
+          UPLOAD_PW: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           export PW="$(cat signing/passwort.txt)"
@@ -68,7 +76,15 @@ jobs:
           "$BT/apksigner" sign --ks signing/birdy-release.jks --ks-key-alias birdy --ks-pass env:PW --key-pass env:PW --out birdy.apk "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" verify --print-certs birdy.apk | head -3
           AAB=$(ls android/app/build/outputs/bundle/release/*.aab | head -1)
-          jarsigner -sigalg SHA256withECDSA -digestalg SHA-256 -keystore signing/birdy-release.jks -storepass "$PW" -keypass "$PW" -signedjar birdy.aab "$AAB" birdy
+          # App-Bundle für Google Play: mit dem RSA-Upload-Schlüssel (verschlüsselt im Repo, Passwort als GitHub-Secret)
+          if [ -n "$UPLOAD_PW" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing/birdy-upload.jks.enc -out "$RUNNER_TEMP/upload.jks" -pass env:UPLOAD_PW
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_PW" -keypass "$UPLOAD_PW" -signedjar birdy.aab "$AAB" upload
+            rm -f "$RUNNER_TEMP/upload.jks"
+          else
+            echo "::warning::Secret UPLOAD_KEY_PASSWORD fehlt – birdy.aab mit dem alten Schlüssel signiert (für Google Play nicht geeignet)"
+            jarsigner -sigalg SHA256withECDSA -digestalg SHA-256 -keystore signing/birdy-release.jks -storepass "$PW" -keypass "$PW" -signedjar birdy.aab "$AAB" birdy
+          fi
           jarsigner -verify birdy.aab | tail -1
 
       - name: Release veröffentlichen
@@ -91,7 +107,8 @@ jobs:
           mkdir -p _site
           sed "s/__BIRDY_VERSION__/$VERSION/g" index.html > _site/index.html
           sed "s/__BIRDY_VERSION__/$VERSION/g" web/sw.js > _site/sw.js
-          cp web/manifest.webmanifest web/icon-192.png web/icon-512.png web/apple-touch-icon.png _site/
+          cp web/manifest.webmanifest web/icon-192.png web/icon-512.png web/apple-touch-icon.png web/datenschutz.html _site/
+          python3 tools/selfhost_fonts.py _site/index.html || echo "::warning::Schriften nicht lokal eingebunden"
           cp birdy.apk _site/birdy.apk
           printf '{"version":"%s","build":%s,"apk":"birdy.apk"}\n' "$VERSION" "${{ github.run_number }}" > _site/version.json
           touch _site/.nojekyll
