@@ -837,3 +837,4 @@ EXACT.update({"Wind": "Wind", "Wetter (mehrere möglich)": "Weather (several pos
  "Nur Wetter und Wind – daraus lernt Birdy das Flugwetter. Das Verhalten des Vogels bewertest du unter „Motivation bewerten“.": "Only weather and wind – Birdy learns the flying weather from it. Rate the bird's behaviour under “Rate motivation”.",
  "Verhalten im Vergleich zum letzten Training": "Behaviour compared with the last training", "Bitte Wind, Wetter oder das Flugwetter insgesamt bewerten": "Please rate wind, weather or the overall flying weather"})
 PHRASE.update({"Flugwetter": "Flying weather", "Bewertet:": "Rated:"})
+PHRASE.update({"Schätzung heute": "Estimate today", "Schätzung morgen": "Estimate tomorrow", "Schätzung": "Estimate", "ab 3 Tagen mit Wiegung und Atzung": "from 3 days with weighing and food", "Grundlage:": "Basis:", "Modell": "model", "ähnliche Tage": "similar days", "Atzung seit letzter Wiegung": "food since last weighing"})
