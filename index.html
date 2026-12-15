@@ -1738,12 +1738,25 @@ function wPredict(b){if(!b)return null;const all=birdEntries(b.id),lw=lastWeigh(
   if(tDay<todayStr())return null; // zu alt: erst neu wiegen
   const T=(lf&&lf.temp!=null?teff(lf)??lf.temp:null)??(baseDay===todayStr()?fcTemp(0):null)??(lw.temp!=null?teff(lw)??lw.temp:null)??fcTemp(0);
   const tgtTs=new Date(tDay+'T'+lw.ts.slice(11,16)),hrs=Math.max(12,(tgtTs-new Date(lw.ts))/36e5),days=hrs/24;
-  const m=atzModel(b);let d=null,err=null,how='';
-  if(m.ok&&T!=null){d=m.c0*days+m.c1*A+m.c2*T*days;err=m.rmse*Math.sqrt(days);how='Modell'}
-  else{const P=m.P.filter(p=>p.A>0);if(P.length>=3){const near=P.filter(p=>Math.abs(p.A-A)<=Math.max(10,A*.3));const Q=near.length>=2?near:P;
-      const slope=(()=>{const mA=avg(Q.map(p=>p.A)),mD=avg(Q.map(p=>p.d)),v=avg(Q.map(p=>(p.A-mA)**2));return v>1?avg(Q.map(p=>(p.A-mA)*(p.d-mD)))/v:0})();
-      d=(avg(Q.map(p=>p.d))+slope*(A-avg(Q.map(p=>p.A))))*days;err=Math.max(5,Math.sqrt(avg(Q.map(p=>(p.d-avg(Q.map(q=>q.d)))**2))));how='ähnliche Tage'}}
-  if(d==null)return{need:Math.max(0,3-m.P.filter(p=>p.A>0).length),tDay};
+  // Bilanzmodell: Gewichtsänderung = Verwertung × (Atzung − Tagesbedarf(Temperatur)); wenig Atzung → Gewicht sinkt
+  // Wiegungs-Abstände bis 5 Tage (auch mit leeren Tagen dazwischen): Änderung Δ, Atzung A, Tage n, Temperatur T
+  const W=lw.weight,TR=10,kT=.01,ws=all.filter(e=>e.weight!=null),P=[];
+  for(let i=0;i<ws.length-1;i++){const a=ws[i],c=ws[i+1],n=(new Date(c.ts)-new Date(a.ts))/864e5;if(n<.5||n>5)continue;
+    const A0=all.filter(e=>e.ts>=a.ts&&e.ts<c.ts).reduce((x,e)=>x+foodSum(e),0),Ts=all.filter(e=>e.ts>=a.ts&&e.ts<=c.ts&&e.temp!=null).map(e=>teff(e)??e.temp);
+    const Tm=Ts.length?avg(Ts):null;P.push({D:c.weight-a.weight,A:A0,n,ne:n*(1+kT*(TR-(Tm??TR)))})}
+  let d=null,err=null,how='';
+  if(P.length>=3&&P.some(p=>p.A>0)){
+    // Bilanz: Δ = k·A − k·M·n_eff  →  Kleinste Quadrate in a=k und c=−k·M (ohne Achsenabschnitt)
+    const saa=P.reduce((x,p)=>x+p.A*p.A,0),snn=P.reduce((x,p)=>x+p.ne*p.ne,0),san=P.reduce((x,p)=>x+p.A*p.ne,0),sad=P.reduce((x,p)=>x+p.A*p.D,0),snd=P.reduce((x,p)=>x+p.ne*p.D,0),det=saa*snn-san*san;
+    let k=.4,M=null;if(Math.abs(det)>1e-6){const a=(sad*snn-snd*san)/det,c=(saa*snd-san*sad)/det;if(a>0&&c<0){k=a;M=-c/a}}
+    k=Math.max(.25,Math.min(.9,k));
+    if(M==null){const sa=P.reduce((x,p)=>x+p.A,0),sn=P.reduce((x,p)=>x+p.ne,0),sd=P.reduce((x,p)=>x+p.D,0);M=(sa-sd/k)/sn} // Bedarf aus der Gesamtbilanz
+    M=Math.max(W*.04,Math.min(W*.25,M));
+    const Tn=T??TR,ne=days*(1+kT*(TR-Tn));d=k*(A-M*ne);
+    d=Math.min(d,A*.9);d=Math.max(d,-.05*W*days);if(A<M*ne)d=Math.min(d,0);
+    const res=P.map(p=>p.D-k*(p.A-M*p.ne));err=Math.sqrt(avg(res.map(r=>r*r)/1))*Math.sqrt(Math.max(1,days)/Math.max(1,avg(P.map(p=>p.n))));
+    how=`Tagesbedarf ≈ ${fmt(Math.round(M*(1+kT*(TR-Tn))))} g bei ${fmt(Tn,0)} °C, Verwertung ${fmt(Math.round(k*100))} %`}
+  if(d==null)return{need:Math.max(0,3-P.length),tDay};
   const w=Math.round(lw.weight+d),e=Math.max(3,Math.round(err||0));
   return{w,lo:w-e,hi:w+e,A,T,tDay,days,how,label:tDay===todayStr()?'heute':tDay===nowLocal(new Date(Date.now()+864e5)).slice(0,10)?'morgen':dDate(tDay+'T12:00')}}
 
